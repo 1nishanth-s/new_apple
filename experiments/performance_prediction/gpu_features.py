@@ -5,7 +5,40 @@ Extracts, validates, and standardizes GPU hardware features from catalog specifi
 hardware enrichment data, and silicon die family groupings.
 """
 import json
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional
+import numpy as np
+import pandas as pd
+
+GPU_ENGINEERED_NUMERIC_FEATURES: List[str] = [
+    "bw_power_geom",
+    "clock_power_prod",
+    "log_bandwidth",
+    "power_per_gb",
+    "clock_power_sqrt",
+    "log_power",
+]
+
+
+def add_gpu_engineered_columns(X_df: pd.DataFrame) -> pd.DataFrame:
+    """Appends deterministic physical GPU interaction features from the 6 numeric inputs."""
+    df = X_df.copy()
+    bw = pd.to_numeric(df["memory_bandwidth_gbps"], errors="coerce")
+    pw = pd.to_numeric(df["board_power_w"], errors="coerce")
+    bclk = pd.to_numeric(df["boost_clock_mhz"], errors="coerce")
+    vram = pd.to_numeric(df["vram_gb"], errors="coerce")
+
+    bw_pos = np.where(bw > 0, bw, np.nan)
+    pw_pos = np.where(pw > 0, pw, np.nan)
+    bclk_pos = np.where(bclk > 0, bclk, np.nan)
+    vram_pos = np.where(vram > 0, vram, np.nan)
+
+    df["bw_power_geom"] = np.sqrt(bw_pos * pw_pos)
+    df["clock_power_prod"] = (bclk_pos / 1000.0) * (pw_pos / 100.0)
+    df["log_bandwidth"] = np.log1p(bw_pos)
+    df["power_per_gb"] = pw_pos / vram_pos
+    df["clock_power_sqrt"] = np.sqrt((bclk_pos / 1000.0) * (pw_pos / 100.0))
+    df["log_power"] = np.log1p(pw_pos)
+    return df
 
 
 def parse_gpu_specs(specs_raw: Any) -> Dict[str, Any]:

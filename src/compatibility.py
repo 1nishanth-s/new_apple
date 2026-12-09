@@ -230,13 +230,16 @@ def check_cpu_motherboard_ram(
             "unknown",
             "CPU, motherboard, or RAM type specification is missing; memory compatibility cannot be confirmed.",
         )
-    distinct_types = {_normalize(value) for value in types.values()}
-    if len(distinct_types) > 1:
+    cpu_tokens = {tok.strip() for tok in _normalize(types["CPU"]).split("/") if tok.strip()}
+    mb_tokens = {tok.strip() for tok in _normalize(types["motherboard"]).split("/") if tok.strip()}
+    ram_tokens = {tok.strip() for tok in _normalize(types["RAM"]).split("/") if tok.strip()}
+    common = cpu_tokens & mb_tokens & ram_tokens
+    if not common:
         details = ", ".join(f"{name} specifies {value}" for name, value in types.items())
         return CompatibilityResult("incompatible", f"Memory types do not match: {details}.")
     return CompatibilityResult(
         "compatible",
-        f"CPU, motherboard, and RAM all specify {types['RAM']}.",
+        f"CPU ({types['CPU']}), motherboard ({types['motherboard']}), and RAM ({types['RAM']}) share compatible memory type {types['RAM']}.",
     )
 
 

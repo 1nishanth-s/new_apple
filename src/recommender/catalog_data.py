@@ -194,10 +194,15 @@ def build_benchmarks_lookup(df_benchmarks: pd.DataFrame) -> Dict[str, Dict[str, 
 
 
 def choose_best_price(
-    component_id: str, prices_lookup: Dict[str, List[Dict[str, Any]]], prefer_available: bool = True
+    component_id: str,
+    prices_lookup: Dict[str, List[Dict[str, Any]]],
+    prefer_available: bool = True,
+    allow_planning_estimates: bool = True,
 ) -> Optional[Dict[str, Any]]:
     """Picks the best price entry for a component."""
     entries = prices_lookup.get(component_id, [])
+    if not allow_planning_estimates:
+        entries = [item for item in entries if item.get("price_type") != "planning_estimate"]
     if not entries:
         return None
     if not prefer_available:
@@ -308,12 +313,15 @@ class CatalogService:
         """Returns True if the component has lifecycle_status == 'DISCONTINUED'."""
         return self.get_market_status(component_id).get("lifecycle_status") == "DISCONTINUED"
 
-    def has_valid_price(self, component_id: str) -> bool:
+    def has_valid_price(self, component_id: str, allow_planning_estimates: bool = True) -> bool:
         """
         Returns True if the component has at least one valid positive INR price observation,
         regardless of whether its recorded availability is available, unavailable, or unknown.
         """
-        return bool(self.prices_lookup.get(str(component_id).strip()))
+        entries = self.prices_lookup.get(str(component_id).strip(), [])
+        if not allow_planning_estimates:
+            entries = [e for e in entries if e.get("price_type") != "planning_estimate"]
+        return bool(entries)
 
     def get_unpriced_component_ids(self) -> set[str]:
         """Dynamically computes distinct component IDs lacking valid INR price observations."""

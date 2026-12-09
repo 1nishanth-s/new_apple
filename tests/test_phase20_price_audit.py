@@ -34,11 +34,11 @@ class Phase20PriceCoverageAndIntegrityTests(unittest.TestCase):
 
     def test_01_unique_component_coverage_metrics(self):
         self.assertEqual(self.audit["total_components"], 1072)
-        self.assertEqual(self.audit["total_price_observations"], 1131)
-        self.assertEqual(self.audit["unique_priced_components"], 1072)
-        self.assertEqual(self.audit["unique_unpriced_components"], 0)
-        self.assertGreaterEqual(self.audit["multi_priced_components"], 45)
-        self.assertAlmostEqual(self.audit["unique_coverage_pct"], 100.00, places=2)
+        self.assertEqual(self.audit["total_price_observations"], 612)
+        self.assertEqual(self.audit["unique_priced_components"], 582)
+        self.assertEqual(self.audit["unique_unpriced_components"], 490)
+        self.assertGreaterEqual(self.audit["multi_priced_components"], 24)
+        self.assertAlmostEqual(self.audit["unique_coverage_pct"], 54.29, places=2)
         self.assertTrue(Path("experiments/performance_prediction/reports/phase_20_price_coverage_audit.csv").exists())
 
     def test_02_price_integrity_rejects_invalid_prices(self):

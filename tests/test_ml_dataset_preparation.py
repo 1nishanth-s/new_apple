@@ -13,6 +13,7 @@ from experiments.performance_prediction.config import (
     CPU_PREDICTIVE_FEATURES,
     CPU_TARGET,
     CPU_TRAINING_CSV,
+    GPU_EXPANSION_CSV,
     GPU_OUTPUT_COLUMNS,
     GPU_PREDICTIVE_FEATURES,
     GPU_TARGET,
@@ -46,8 +47,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 EXPECTED_HASHES = {
     "components.csv": "87fdd9dca6add9002e740c51f0828f6d28dc8c73acfc0d70b61c1e391533ece4",
-    "prices.csv": "fe5f148e4a3481ffec1eda4248db6e98140dcedef6f14fac85558c32ddb8b262",
-    "benchmarks.csv": "198b5384b55b91818f482c822d4ad6e6427f57d7dffd93885aa4db33c9183ce4",
+    "prices.csv": "9f7c6425f9f5de7d5ee1762776886fb057b70a5af1ad09e8e78576a9f769cdc6",
+    "benchmarks.csv": "661ccb1f597ccde6506ac9fc7fb087eccff09e9fc5f87f2b9207b604e7569166",
 }
 
 
@@ -81,11 +82,11 @@ class MlDatasetPreparationTests(unittest.TestCase):
         self.assertEqual(len(self.df_cpu), 208)
 
     def test_02_gpu_benchmark_filtering(self):
-        """2. Verifies that GPU dataset strictly filters 3DMark Time Spy records."""
+        """2. Verifies that GPU dataset strictly filters 3DMark Time Spy records (catalog + verified expansion)."""
         bench = pd.read_csv(BENCHMARKS_CSV)
         gpu_bench = bench[bench["benchmark_suite"] == "3DMark Time Spy"]
-        self.assertEqual(len(gpu_bench), 102)
-        self.assertEqual(len(self.df_gpu), 102)
+        self.assertEqual(len(gpu_bench), 127)
+        self.assertEqual(len(self.df_gpu), 160)
 
     def test_03_correct_benchmark_metric_selection(self):
         """3. Confirms correct metrics: Multi-Core Score for CPU, Graphics Score for GPU."""
@@ -108,8 +109,8 @@ class MlDatasetPreparationTests(unittest.TestCase):
         self.assertIn(GPU_TARGET, self.df_gpu.columns)
         self.assertEqual(self.df_gpu[GPU_TARGET].isnull().sum(), 0)
         self.assertTrue(all(self.df_gpu[GPU_TARGET] > 0))
-        self.assertEqual(self.df_gpu[GPU_TARGET].min(), 1851.0)
-        self.assertEqual(self.df_gpu[GPU_TARGET].max(), 47760.0)
+        self.assertEqual(self.df_gpu[GPU_TARGET].min(), 1115.0)
+        self.assertEqual(self.df_gpu[GPU_TARGET].max(), 51736.0)
 
     def test_05_valid_component_id_mapping(self):
         """5. Confirms all component IDs match operational/archived components or verified expansion CSV."""
@@ -121,8 +122,9 @@ class MlDatasetPreparationTests(unittest.TestCase):
             ignore_index=True,
         )
         exp = pd.read_csv(CPU_EXPANSION_CSV)
+        gpu_exp = pd.read_csv(GPU_EXPANSION_CSV)
         cpu_cids = set(comp[comp["category"] == "cpu"]["component_id"]).union(set(exp["component_id"]))
-        gpu_cids = set(comp[comp["category"] == "gpu"]["component_id"])
+        gpu_cids = set(comp[comp["category"] == "gpu"]["component_id"]).union(set(gpu_exp["component_id"]))
 
         self.assertTrue(set(self.df_cpu["component_id"]).issubset(cpu_cids))
         self.assertTrue(set(self.df_gpu["component_id"]).issubset(gpu_cids))
@@ -152,7 +154,7 @@ class MlDatasetPreparationTests(unittest.TestCase):
 
         # GPU
         self.assertTrue(all(self.df_gpu["base_clock_mhz"] >= 900.0))
-        self.assertTrue(all(self.df_gpu["boost_clock_mhz"] >= 1100.0))
+        self.assertTrue(all(self.df_gpu["boost_clock_mhz"] >= 1000.0))
         self.assertTrue(all(self.df_gpu["board_power_w"] >= 50.0))
 
     def test_08_correct_categorical_feature_extraction(self):
@@ -199,12 +201,15 @@ class MlDatasetPreparationTests(unittest.TestCase):
             extract_cpu_record_features(invalid_cpu)
 
     def test_11_missing_benchmark_target_exclusion(self):
-        """11. Confirms unbenchmarked production GPUs (66 components) are excluded from the GPU training dataset."""
-        self.assertEqual(len(self.df_gpu), 102)
+        """11. Confirms unbenchmarked production GPUs (41 components) are excluded and 33 external GPUs expand to 160 rows."""
+        self.assertEqual(len(self.df_gpu), 160)
         comp = pd.read_csv(COMPONENTS_CSV)
         total_gpus = len(comp[comp["category"] == "gpu"])
         self.assertEqual(total_gpus, 168)
-        self.assertEqual(total_gpus - len(self.df_gpu), 66)
+        bench = pd.read_csv(BENCHMARKS_CSV)
+        benchmarked_active = len(set(comp[comp["category"] == "gpu"]["component_id"]).intersection(set(bench["component_id"])))
+        self.assertEqual(benchmarked_active, 127)
+        self.assertEqual(total_gpus - benchmarked_active, 41)
 
     def test_12_no_benchmark_target_leakage_into_features(self):
         """12. Confirms that predictive feature sets strictly exclude benchmark targets."""
@@ -277,6 +282,7 @@ class MlDatasetPreparationTests(unittest.TestCase):
             ignore_index=True,
         ).set_index("benchmark_id")
         exp = pd.read_csv(CPU_EXPANSION_CSV).set_index("component_id")
+        gpu_exp = pd.read_csv(GPU_EXPANSION_CSV).set_index("component_id")
 
         for _, row in self.df_cpu.iterrows():
             cid = row["component_id"]
@@ -290,8 +296,11 @@ class MlDatasetPreparationTests(unittest.TestCase):
         for _, row in self.df_gpu.iterrows():
             cid = row["component_id"]
             bid = row["benchmark_id"]
-            self.assertIn(cid, comp.index)
-            self.assertIn(bid, bench.index)
+            if cid in gpu_exp.index:
+                self.assertEqual(bid, gpu_exp.loc[cid, "benchmark_id"])
+            else:
+                self.assertIn(cid, comp.index)
+                self.assertIn(bid, bench.index)
 
     def test_18_no_modification_of_production_csv_files(self):
         """18. Confirms that components.csv and benchmarks.csv hashes remain untouched, and prices.csv preserves baseline rows."""

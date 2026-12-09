@@ -3,9 +3,9 @@
   "device_type": "GPU",
   "task": "GPU Empirical Benchmark Regression",
   "target_variable": "timespy_graphics_score",
-  "selected_algorithm": "Ridge Regression (alpha=1.0)",
+  "selected_algorithm": "Ridge Regression (alpha=0.1)",
   "hyperparameters": {
-    "alpha": 1.0,
+    "alpha": 0.1,
     "copy_X": true,
     "fit_intercept": true,
     "max_iter": null,
@@ -39,18 +39,28 @@
       "architecture",
       "chipmaker",
       "memory_type"
+    ],
+    "engineered_features": [
+      "bw_power_geom",
+      "clock_power_prod",
+      "log_bandwidth",
+      "power_per_gb",
+      "clock_power_sqrt",
+      "log_power"
     ]
   },
   "dataset": {
     "source_file": "gpu_training_dataset.csv",
-    "sample_count": 102,
+    "sample_count": 160,
     "group_column": "group_id",
-    "group_count": 38,
+    "group_count": 45,
     "groups": [
       "amd_polaris_p10",
+      "amd_polaris_p12",
       "amd_polaris_p20",
       "amd_polaris_p21",
       "amd_polaris_p30",
+      "amd_rdna1_navi10",
       "amd_rdna1_navi14",
       "amd_rdna2_navi21",
       "amd_rdna2_navi22",
@@ -78,15 +88,20 @@
       "nvidia_blackwell_gb205",
       "nvidia_blackwell_gb206",
       "nvidia_blackwell_gb207",
+      "nvidia_maxwell_gm200",
+      "nvidia_maxwell_gm204",
       "nvidia_maxwell_gm206",
+      "nvidia_pascal_gp102",
       "nvidia_pascal_gp104",
+      "nvidia_pascal_gp106",
       "nvidia_pascal_gp107",
       "nvidia_turing_tu102",
       "nvidia_turing_tu104",
       "nvidia_turing_tu106",
+      "nvidia_turing_tu116",
       "nvidia_turing_tu117"
     ],
-    "sha256": "855811d30ec0618929f7dbbafbf94afda61f4bfe5594b58ff7ca3e7633b42e9f"
+    "sha256": "3a30ef819b854f6b9ae9abd256c3a4cf2b5974a4648c0b0c17045da0320ea626"
   },
   "validation_strategy": {
     "cross_validation": "GroupKFold",
@@ -97,41 +112,42 @@
   },
   "metrics": {
     "cv": {
-      "mae_mean": 1872.8077750278671,
-      "mae_std": 542.0026545185639,
-      "rmse_mean": 2343.394290631077,
-      "rmse_std": 767.5064812850834,
-      "r2_mean": 0.9326938186846853,
-      "r2_std": 0.026494245504864046
+      "mae_mean": 1647.6584364623009,
+      "mae_std": 348.69830202842144,
+      "rmse_mean": 2088.813555536135,
+      "rmse_std": 481.42150028037247,
+      "r2_mean": 0.9522876631204833,
+      "r2_std": 0.018552220723076066
     },
     "holdout": {
-      "train_samples": 89,
-      "test_samples": 13,
+      "train_samples": 129,
+      "test_samples": 31,
       "test_groups": [
-        "amd_rdna1_navi14",
+        "amd_polaris_p30",
         "amd_rdna2_navi22",
-        "amd_rdna4_navi48",
-        "nvidia_blackwell_gb202",
-        "nvidia_blackwell_gb203",
-        "nvidia_blackwell_gb207",
+        "amd_rdna3_navi32",
+        "nvidia_ampere_ga104",
+        "nvidia_ampere_ga106",
+        "nvidia_maxwell_gm206",
         "nvidia_pascal_gp107",
-        "nvidia_turing_tu106"
+        "nvidia_turing_tu104",
+        "nvidia_turing_tu116"
       ],
-      "mae": 2441.3229973222633,
-      "rmse": 2883.360845536242,
-      "r2": 0.9468311858626
+      "mae": 1245.1853046842398,
+      "rmse": 1624.0778376745866,
+      "r2": 0.9243317064935328
     }
   },
   "artifacts": {
     "pipeline_file": "best_gpu_pipeline.joblib",
-    "pipeline_sha256": "345ca9c263f58718d427c059e9f936accb42525f0e87faf0cb29500dfad2048c",
-    "file_size_bytes": 4946
+    "pipeline_sha256": "298178c5adc04c6c3b37b37dac96d9466ffe910eb0cada595e22076ab3d37a4d",
+    "file_size_bytes": 6170
   },
   "environment": {
     "scikit_learn_version": "1.9.1",
     "joblib_version": "1.6.0",
     "pandas_version": "3.1.2",
     "numpy_version": "2.4.6",
-    "trained_at_utc": "2026-12-08T04:28:20.749552+00:00"
+    "trained_at_utc": "2026-12-09T00:21:01.271925+00:00"
   }
 }

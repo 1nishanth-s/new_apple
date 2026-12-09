@@ -185,7 +185,12 @@ def _get_priced_catalog(
             "PENDING_VERIFICATION",
         }:
             continue
-        best_p = choose_best_price(cid, catalog.prices_lookup, prefer_available=True)
+        best_p = choose_best_price(
+            cid,
+            catalog.prices_lookup,
+            prefer_available=True,
+            allow_planning_estimates=False,
+        )
         if best_p:
             specs = parse_specs(it.get("specs_json", {}))
             display_name = it.get("name") or f"{it.get('brand', '')} {it.get('model', '')}".strip()
@@ -391,8 +396,11 @@ def _find_compatible_dependency_candidate(
     for cand in candidates:
         if cat == "motherboard" and cpu_rt:
             cand_rt = cand.get("specs", {}).get("ram_type")
-            if cand_rt and str(cand_rt).upper() != str(cpu_rt).upper():
-                continue
+            if cand_rt:
+                cpu_rt_set = {t.strip().upper() for t in str(cpu_rt).split("/") if t.strip()}
+                cand_rt_set = {t.strip().upper() for t in str(cand_rt).split("/") if t.strip()}
+                if cpu_rt_set and cand_rt_set and not (cpu_rt_set & cand_rt_set):
+                    continue
 
         test_build = dict(proposed_components)
         test_build[cat] = cand
@@ -419,8 +427,11 @@ def _find_compatible_dependency_candidate(
         for cand in candidates:
             if cpu_rt:
                 cand_rt = cand.get("specs", {}).get("ram_type")
-                if cand_rt and str(cand_rt).upper() != str(cpu_rt).upper():
-                    continue
+                if cand_rt:
+                    cpu_rt_set = {t.strip().upper() for t in str(cpu_rt).split("/") if t.strip()}
+                    cand_rt_set = {t.strip().upper() for t in str(cand_rt).split("/") if t.strip()}
+                    if cpu_rt_set and cand_rt_set and not (cpu_rt_set & cand_rt_set):
+                        continue
 
             test_build = dict(test_without_retained_ram)
             test_build[cat] = cand
@@ -921,6 +932,19 @@ def generate_build_recommendation(
                 f"Included extra storage ({extra_enriched['name']}) using remaining budget."
             )
 
+    if total_cost > budget_inr:
+        return {
+            "error": True,
+            "message": f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum valid build totals ₹{total_cost:,}).",
+            "nodes": [],
+            "edges": [],
+            "summary": {
+                "total": total_cost,
+                "budget": budget_inr,
+                "status": "insufficient_budget",
+            },
+        }
+
     validation_result = validate_full_build(selected)
 
     workload_profile = resolve_workload_profile(usage_input)
@@ -1406,13 +1430,19 @@ def generate_upgrade_recommendation(
     # Select upgrade replacements within budget
     for target_cat in upgrade_targets:
         target_budget = budget_inr / len(upgrade_targets)
+        remaining_upgrade_budget = max(0, budget_inr - total_upgrade_cost)
+        max_target_budget = (
+            min(remaining_upgrade_budget, target_budget * 1.25)
+            if len(upgrade_targets) > 1
+            else remaining_upgrade_budget
+        )
         candidates = _get_priced_catalog(catalog, target_cat)
         best_cand = None
 
         if target_cat == "gpu":
             scored = []
             for c in candidates:
-                if c["price"] <= target_budget * 1.25:
+                if c["price"] <= max_target_budget:
                     pred = perf_service.predict_gpu(c)
                     has_ml = 1 if (pred.get("status") == "available" and pred.get("score")) else 0
                     rel_tier = 1 if pred.get("reliability_status") in ("SUPPORTED", "LIMITED EVIDENCE") else 0
@@ -1457,7 +1487,7 @@ def generate_upgrade_recommendation(
             prefer_amd = "amd" in goal_lower or "ryzen" in goal_lower
 
             for c in candidates:
-                if c["price"] <= target_budget * 1.25:
+                if c["price"] <= max_target_budget:
                     brand_c = str(c.get("brand", "")).casefold()
                     if prefer_intel and "intel" not in brand_c:
                         continue
@@ -1521,7 +1551,7 @@ def generate_upgrade_recommendation(
             mb = proposed_components.get("motherboard") or existing_resolved.get("motherboard")
             candidates_ram = []
             for c in candidates:
-                if c["price"] <= target_budget * 1.25:
+                if c["price"] <= max_target_budget:
                     if mb:
                         compat = evaluate_component_compatibility(c, {"motherboard": mb})
                         if compat["status"] != "incompatible":
@@ -1539,7 +1569,7 @@ def generate_upgrade_recommendation(
                 total_upgrade_cost += enr["price"] or 0
 
         elif target_cat == "storage":
-            candidates_st = [c for c in candidates if c["price"] <= target_budget * 1.2] or candidates
+            candidates_st = [c for c in candidates if c["price"] <= min(remaining_upgrade_budget, target_budget * 1.2 if len(upgrade_targets) > 1 else budget_inr)] or candidates
             best_cand = candidates_st[-1] if candidates_st else None
             if best_cand:
                 enr = _enrich_component_metadata(best_cand, catalog, perf_service)

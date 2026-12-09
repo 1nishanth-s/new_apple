@@ -73,7 +73,7 @@ class ModernApplicationAndCatalogTests(unittest.TestCase):
         self.assertFalse(components.empty)
         self.assertFalse(prices.empty)
         self.assertEqual(len(components), 1072)
-        self.assertEqual(len(prices), 1131)
+        self.assertEqual(len(prices), 612)
         self.assertEqual(len(issues), 0)
 
     def test_is_indian_retailer_url(self):

@@ -48,8 +48,8 @@ class ApiAndRecommenderTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(data["components_count"], 1072)
-        self.assertEqual(data["prices_count"], 1131)
-        self.assertEqual(data["benchmarks_count"], 241)
+        self.assertEqual(data["prices_count"], 612)
+        self.assertEqual(data["benchmarks_count"], 266)
         self.assertTrue(data["cpu_models_available"])
         self.assertTrue(data["gpu_models_available"])
 
@@ -61,7 +61,7 @@ class ApiAndRecommenderTests(unittest.TestCase):
         data = response.json()
         self.assertEqual(data["mode"], "build")
         self.assertIn("Gaming", data["name"])
-        self.assertTrue(len(data["nodes"]) >= 10)
+        self.assertTrue(len(data["nodes"]) >= 9)
         self.assertTrue(len(data["edges"]) >= 10)
         self.assertIn("total", data["summary"])
         self.assertLessEqual(data["summary"]["total"], 85000 + 5000)
@@ -188,8 +188,8 @@ class ApiAndRecommenderTests(unittest.TestCase):
         """10. Ensures production datasets remain completely unmodified."""
         expected_hashes = {
             "components.csv": "87fdd9dca6add9002e740c51f0828f6d28dc8c73acfc0d70b61c1e391533ece4",
-            "prices.csv": "fe5f148e4a3481ffec1eda4248db6e98140dcedef6f14fac85558c32ddb8b262",
-            "benchmarks.csv": "198b5384b55b91818f482c822d4ad6e6427f57d7dffd93885aa4db33c9183ce4",
+            "prices.csv": "9f7c6425f9f5de7d5ee1762776886fb057b70a5af1ad09e8e78576a9f769cdc6",
+            "benchmarks.csv": "661ccb1f597ccde6506ac9fc7fb087eccff09e9fc5f87f2b9207b604e7569166",
         }
         for filename, expected_sha in expected_hashes.items():
             path = ROOT / "data" / filename

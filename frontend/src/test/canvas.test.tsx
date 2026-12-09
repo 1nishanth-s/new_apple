@@ -177,9 +177,39 @@ describe('Workflow Canvas & Properties Panel Tests', () => {
     );
 
     expect(screen.getByText('LIMITED EVIDENCE')).toBeInTheDocument();
+    expect(screen.getByText(/Specs stay within observed min–max training bounds/i)).toBeInTheDocument();
     expect(screen.getByText(/Empirical OOF MAE: ±1,356\.5 pts/i)).toBeInTheDocument();
     expect(screen.getByText(/sparse training representation/i)).toBeInTheDocument();
     expect(screen.getByText(/memory bandwidth gbps/i)).toBeInTheDocument();
+  });
+
+  it('4b. PropertiesPanel distinguishes OUTSIDE TRAINING RANGE from LIMITED EVIDENCE without claiming incompatibility', () => {
+    const outOfRangeData = {
+      kind: 'component' as const,
+      category: 'gpu' as const,
+      label: 'RTX 6000 Ada',
+      subtitle: '48GB GDDR6',
+      mlPrediction: {
+        metric: 'Predicted 3DMark Time Spy Graphics',
+        model: 'Ridge Regression (alpha=1.0)',
+        score: 26500,
+        status: 'success' as const,
+        reliabilityStatus: 'OUTSIDE TRAINING RANGE' as const,
+        coverageWarnings: ["'vram_gb' (48) is outside the observed training range (min–max: [2, 32])."],
+      },
+    };
+
+    render(
+      <PropertiesPanel
+        nodeData={outOfRangeData}
+        onClose={vi.fn()}
+        onReplaceComponent={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('OUTSIDE TRAINING RANGE')).toBeInTheDocument();
+    expect(screen.getByText(/does not indicate hardware incompatibility/i)).toBeInTheDocument();
+    expect(screen.getByText(/outside the observed training range/i)).toBeInTheDocument();
   });
 
   it('5. PropertiesPanel displays separate Product Lifecycle, Indian Market Evidence, and Market Notice', () => {

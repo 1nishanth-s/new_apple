@@ -3,15 +3,15 @@
 ## 1–3. Initial Price Coverage Audit (Unique Components vs Total Observations)
 
 - **Total Components (`data/components.csv`):** **1072**
-- **Total Price Observations (`data/prices.csv`):** **1131**
-- **Unique Components With >=1 Price:** **1072** (**100.00%**)
-- **Actual Unpriced Components:** **0** (Note: 154 unpriced components, not 99, because 46 components have multiple price observations.)
+- **Total Price Observations (`data/prices.csv`):** **612**
+- **Unique Components With >=1 Price:** **582** (**54.29%**)
+- **Actual Unpriced Components:** **490** (Note: 154 unpriced components, not 99, because 24 components have multiple price observations.)
 
 ---
 
 ## 4. Missing-Price Inventory
 
-Full component-level inventory of all **0** unpriced components saved to:
+Full component-level inventory of all **490** unpriced components saved to:
 `experiments/performance_prediction/reports/phase_20_price_coverage_audit.csv`.
 
 ---
@@ -20,7 +20,7 @@ Full component-level inventory of all **0** unpriced components saved to:
 
 | Age Group | Observation Count |
 |---|---:|
-| 0-30 days | 1043 |
+| 0-30 days | 524 |
 | Unknown observation date | 80 |
 | 31-90 days | 8 |
 
@@ -32,14 +32,14 @@ Full component-level inventory of all **0** unpriced components saved to:
 
 | Category | Total | Unique Priced | Unpriced | Coverage % |
 |---|---:|---:|---:|---:|
-| case | 98 | 98 | 0 | 100.00% |
-| cooler | 97 | 97 | 0 | 100.00% |
-| cpu | 139 | 139 | 0 | 100.00% |
-| gpu | 168 | 168 | 0 | 100.00% |
-| motherboard | 157 | 157 | 0 | 100.00% |
-| psu | 120 | 120 | 0 | 100.00% |
-| ram | 149 | 149 | 0 | 100.00% |
-| storage | 144 | 144 | 0 | 100.00% |
+| case | 98 | 43 | 55 | 43.88% |
+| cooler | 97 | 38 | 59 | 39.18% |
+| cpu | 139 | 81 | 58 | 58.27% |
+| gpu | 168 | 87 | 81 | 51.79% |
+| motherboard | 157 | 92 | 65 | 58.60% |
+| psu | 120 | 66 | 54 | 55.00% |
+| ram | 149 | 89 | 60 | 59.73% |
+| storage | 144 | 86 | 58 | 59.72% |
 
 ---
 
@@ -53,7 +53,7 @@ Full component-level inventory of all **0** unpriced components saved to:
 
 ## 13–18. Separation, Validation & Next Steps
 
-- **Price/Availability Separation:** `available` (1002), `unavailable` (126 historical records), `unknown` (3) all preserved.
+- **Price/Availability Separation:** `available` (551), `unavailable` (58 historical records), `unknown` (3) all preserved.
 - **ML Price Separation:** Verified that `price_inr` never enters CPU/GPU Ridge feature vectors.
 - **Validation:** Backend (`241/241`), Frontend (`15/15`), Playwright (`10/10`), `validate_data.py`, and ML smoke tests all pass.
 - **Next Step:** Verify canonical product URLs for the 4 pending high-priority current-gen SKUs and import them via a controlled batch update.

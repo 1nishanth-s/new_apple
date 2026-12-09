@@ -339,10 +339,10 @@ class MultiComponentUpgradeTests(unittest.TestCase):
             "case": "DeepCool CC560 V2",
             "cooler": "AMD Wraith Stealth",
         }
-        # Low budget of Rs 15,000 for a gaming upgrade where GPU + PSU exceeds Rs 15,000
+        # Budget of Rs 25,000 picks a GPU around Rs 24,999 requiring PSU replacement (> Rs 25,000 total)
         result = generate_upgrade_recommendation(
             existing_hardware=existing,
-            budget_inr=15000,
+            budget_inr=25000,
             goal="Better Gaming Performance",
             catalog=self.catalog,
         )

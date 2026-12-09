@@ -262,9 +262,19 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                     {nodeData.mlPrediction.reliabilityStatus}
                   </span>
                 </div>
+                {nodeData.mlPrediction.reliabilityStatus === 'SUPPORTED' && (
+                  <p className="text-[10px] text-[#3F6A4B] leading-snug">
+                    All specs sit within the central 5th–95th percentile training range with ≥ 5 category samples.
+                  </p>
+                )}
                 {nodeData.mlPrediction.reliabilityStatus === 'LIMITED EVIDENCE' && (
                   <p className="text-[10px] text-[#635D50] leading-snug">
-                    Specs sit near the tail of training data (e.g., flagship hardware); prediction remains valid with slightly wider uncertainty.
+                    Specs stay within observed min–max training bounds, though one or more features sit outside the 5th–95th percentile tail, have sparse (&lt; 5) category support, or required imputation. Hardware compatibility is unaffected.
+                  </p>
+                )}
+                {nodeData.mlPrediction.reliabilityStatus === 'OUTSIDE TRAINING RANGE' && (
+                  <p className="text-[10px] text-[#8E3526] leading-snug">
+                    One or more specs exceed observed min–max training bounds or use an unseen category; estimate relies on extrapolation with higher error risk (does not indicate hardware incompatibility).
                   </p>
                 )}
               </div>
@@ -312,9 +322,22 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
 
             {nodeData.mlPrediction.coverageWarnings &&
               nodeData.mlPrediction.coverageWarnings.length > 0 && (
-                <div className="rounded-lg border border-[#C49650] bg-[#FDF6EB] p-2 space-y-1">
+                <div
+                  className={`rounded-lg border p-2 space-y-1 ${
+                    nodeData.mlPrediction.reliabilityStatus === 'OUTSIDE TRAINING RANGE'
+                      ? 'border-[#B34230]/45 bg-[#FDF2F0]'
+                      : 'border-[#C49650] bg-[#FDF6EB]'
+                  }`}
+                >
                   {nodeData.mlPrediction.coverageWarnings.map((warn, idx) => (
-                    <div key={idx} className="text-[10px] text-[#5E411C] leading-snug">
+                    <div
+                      key={idx}
+                      className={`text-[10px] leading-snug ${
+                        nodeData.mlPrediction?.reliabilityStatus === 'OUTSIDE TRAINING RANGE'
+                          ? 'text-[#7D291C]'
+                          : 'text-[#5E411C]'
+                      }`}
+                    >
                       • {warn}
                     </div>
                   ))}

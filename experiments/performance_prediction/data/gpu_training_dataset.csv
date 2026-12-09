@@ -1,103 +1,161 @@
 component_id,benchmark_id,brand,model,base_die_group_id,sku_group_id,group_id,vram_gb,memory_bus_width_bits,memory_bandwidth_gbps,base_clock_mhz,boost_clock_mhz,board_power_w,architecture,chipmaker,memory_type,timespy_graphics_score
-DS3_GPU_036,BM_GPU_001,ASUS,ROG STRIX GAMING OC,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2640.0,500.0,Ada Lovelace,NVIDIA,GDDR6X,36742.0
-DS3_GPU_035,BM_GPU_002,ASUS,GeForce RTX 4080 SUPER TUF GAMING OC 16GB,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16,256,736.0,2210.0,2640.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,28642.0
-DS3_GPU_048,BM_GPU_003,Gigabyte,WINDFORCE V2,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16,256,736.0,2210.0,2550.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,28305.0
-DS3_GPU_009,BM_GPU_004,ASUS,GeForce RTX 4070 Ti SUPER TUF GAMING OC 16GB,nvidia_ada_ad103,nvidia_ada_4070tis_16gb,nvidia_ada_ad103,16,256,672.0,2340.0,2670.0,285.0,Ada Lovelace,NVIDIA,GDDR6X,24312.0
-DS3_GPU_050,BM_GPU_005,ASUS,GeForce RTX 4070 Ti TUF GAMING OC 12GB,nvidia_ada_ad104,nvidia_ada_4070ti_12gb,nvidia_ada_ad104,12,192,504.0,2310.0,2760.0,285.0,Ada Lovelace,NVIDIA,GDDR6X,23124.0
-DS3_GPU_007,BM_GPU_006,Gigabyte,GeForce RTX 4070 SUPER WINDFORCE OC 12GB,nvidia_ada_ad104,nvidia_ada_4070s_12gb,nvidia_ada_ad104,12,192,504.0,1980.0,2505.0,220.0,Ada Lovelace,NVIDIA,GDDR6X,21180.0
-DS3_GPU_049,BM_GPU_007,MSI,GeForce RTX 4070 SUPER VENTUS 2X OC 12GB,nvidia_ada_ad104,nvidia_ada_4070s_12gb,nvidia_ada_ad104,12,192,504.0,1980.0,2520.0,220.0,Ada Lovelace,NVIDIA,GDDR6X,21245.0
-DS3_GPU_015,BM_GPU_008,Gigabyte,GeForce RTX 4070 WINDFORCE OC 12GB,nvidia_ada_ad104,nvidia_ada_4070_12gb,nvidia_ada_ad104,12,192,504.0,1920.0,2490.0,200.0,Ada Lovelace,NVIDIA,GDDR6X,17890.0
-DS3_GPU_027,BM_GPU_009,ASUS,GeForce RTX 4060 Ti DUAL EVO OC 8GB,nvidia_ada_ad106,nvidia_ada_4060ti_8gb,nvidia_ada_ad106,8,128,288.0,2310.0,2595.0,160.0,Ada Lovelace,NVIDIA,GDDR6,13620.0
-DS3_GPU_040,BM_GPU_010,ASUS,GeForce RTX 4060 Ti DUAL EVO OC 16GB,nvidia_ada_ad106,nvidia_ada_4060ti_16gb,nvidia_ada_ad106,16,128,288.0,2310.0,2625.0,165.0,Ada Lovelace,NVIDIA,GDDR6,13655.0
-DS3_GPU_047,BM_GPU_011,MSI,GeForce RTX 4060 Ti VENTUS 2X BLACK OC 16GB,nvidia_ada_ad106,nvidia_ada_4060ti_16gb,nvidia_ada_ad106,16,128,288.0,2310.0,2625.0,165.0,Ada Lovelace,NVIDIA,GDDR6,13580.0
-DS3_GPU_003,BM_GPU_012,MSI,GeForce RTX 4060 VENTUS 2X BLACK OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8,128,272.0,1830.0,2505.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10580.0
-DS3_GPU_012,BM_GPU_013,ASUS,DUAL OC V2,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8,128,272.0,1830.0,2535.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10685.0
-DS3_GPU_013,BM_GPU_014,ASUS,GeForce RTX 4060 DUAL EVO OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8,128,272.0,1830.0,2535.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10685.0
-DS3_GPU_018,BM_GPU_015,Gigabyte,GeForce RTX 4060 WINDFORCE OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8,128,272.0,1830.0,2475.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10540.0
-DS3_GPU_032,BM_GPU_016,Gigabyte,GeForce RTX 4060 GAMING OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8,128,272.0,1830.0,2550.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10760.0
-gpu-amd-radeon-rx-7900-xtx-24gb,BM_GPU_017,AMD,Radeon RX 7900 XTX 24GB,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24,384,960.0,1855.0,2499.0,355.0,RDNA 3,AMD,GDDR6,27958.0
-DS3_GPU_010,BM_GPU_018,XFX,Speedster MERC 310 Black Edition,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24,384,960.0,1900.0,2615.0,410.0,RDNA 3,AMD,GDDR6,28680.0
-DS3_GPU_039,BM_GPU_019,Sapphire,Radeon RX 7900 XTX NITRO+ 24GB,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24,384,960.0,2000.0,2680.0,420.0,RDNA 3,AMD,GDDR6,30285.0
-DS3_GPU_017,BM_GPU_020,XFX,Speedster MERC 310,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20,320,800.0,1775.0,2535.0,315.0,RDNA 3,AMD,GDDR6,25840.0
-DS3_GPU_028,BM_GPU_021,XFX,RX-79TMBABF9,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20,320,800.0,1500.0,2394.0,300.0,RDNA 3,AMD,GDDR6,25345.0
-gpu-amd-radeon-rx-7900-gre-16gb,BM_GPU_022,AMD,Radeon RX 7900 GRE 16GB,amd_rdna3_navi31,amd_rdna3_7900gre_16gb,amd_rdna3_navi31,16,256,576.0,1270.0,2245.0,260.0,RDNA 3,AMD,GDDR6,21520.0
-gpu-amd-radeon-rx-7800-xt-16gb,BM_GPU_023,AMD,Radeon RX 7800 XT 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18850.0
-DS3_GPU_006,BM_GPU_024,PowerColor,RX7800XT 16G-P,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1295.0,2525.0,263.0,RDNA 3,AMD,GDDR6,19250.0
-DS3_GPU_016,BM_GPU_025,Gigabyte,Radeon RX 7800 XT GAMING OC 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1624.0,2565.0,280.0,RDNA 3,AMD,GDDR6,19420.0
-DS3_GPU_023,BM_GPU_026,XFX,Radeon RX 7800 XT Speedster QICK 319 Core 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18920.0
-DS3_GPU_034,BM_GPU_027,Sapphire,Radeon RX 7800 XT NITRO+ 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1624.0,2565.0,288.0,RDNA 3,AMD,GDDR6,19850.0
-DS3_GPU_041,BM_GPU_028,ASUS,Radeon RX 7800 XT DUAL OC 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1624.0,2520.0,270.0,RDNA 3,AMD,GDDR6,19340.0
-DS3_GPU_042,BM_GPU_029,Sapphire,Radeon RX 7800 XT PULSE 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18890.0
-gpu-amd-radeon-rx-7700-xt-12gb,BM_GPU_030,AMD,Radeon RX 7700 XT 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12,192,432.0,1435.0,2544.0,245.0,RDNA 3,AMD,GDDR6,16850.0
-DS3_GPU_019,BM_GPU_031,Gigabyte,Radeon RX 7700 XT GAMING OC 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12,192,432.0,1700.0,2599.0,260.0,RDNA 3,AMD,GDDR6,17210.0
-DS3_GPU_026,BM_GPU_032,XFX,Radeon RX 7700 XT Speedster SWFT 210 Core 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12,192,432.0,1425.0,2544.0,245.0,RDNA 3,AMD,GDDR6,16880.0
-DS3_GPU_031,BM_GPU_033,XFX,Speedster QICK 319 BLACK,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12,192,432.0,1700.0,2599.0,260.0,RDNA 3,AMD,GDDR6,17150.0
-DS3_GPU_002,BM_GPU_034,Gigabyte,Radeon RX 7600 XT GAMING OC 16GB,amd_rdna3_navi33,amd_rdna3_7600xt_16gb,amd_rdna3_navi33,16,128,288.0,1720.0,2810.0,190.0,RDNA 3,AMD,GDDR6,11280.0
-gpu-amd-radeon-rx-7600-8gb,BM_GPU_035,AMD,Radeon RX 7600 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8,128,288.0,1720.0,2655.0,165.0,RDNA 3,AMD,GDDR6,10687.0
-DS3_GPU_014,BM_GPU_036,ASUS,Radeon RX 7600 DUAL EVO OC 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8,128,288.0,1720.0,2715.0,175.0,RDNA 3,AMD,GDDR6,10850.0
-DS3_GPU_020,BM_GPU_037,Gigabyte,Radeon RX 7600 GAMING OC 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8,128,288.0,1720.0,2755.0,180.0,RDNA 3,AMD,GDDR6,10895.0
-DS3_GPU_038,BM_GPU_038,Sapphire,Radeon RX 7600 PULSE 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8,128,288.0,1720.0,2755.0,180.0,RDNA 3,AMD,GDDR6,10820.0
-DS3_GPU_044,BM_GPU_039,XFX,Radeon RX 7600 Speedster SWFT 210 Core 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8,128,288.0,1720.0,2655.0,165.0,RDNA 3,AMD,GDDR6,10740.0
-DS3_GPU_021,BM_GPU_040,ASUS,GeForce RTX 3070 TUF GAMING OC 8GB,nvidia_ampere_ga104,nvidia_ampere_3070_8gb,nvidia_ampere_ga104,8,256,448.0,1500.0,1845.0,240.0,Ampere,NVIDIA,GDDR6,14180.0
-DS3_GPU_045,BM_GPU_041,Gigabyte,GeForce RTX 3070 GAMING OC 8GB,nvidia_ampere_ga104,nvidia_ampere_3070_8gb,nvidia_ampere_ga104,8,256,448.0,1500.0,1815.0,270.0,Ampere,NVIDIA,GDDR6,14150.0
-DS3_GPU_033,BM_GPU_042,MSI,GeForce RTX 3060 Ti GAMING X,nvidia_ampere_ga104,nvidia_ampere_3060ti_8gb,nvidia_ampere_ga104,8,256,448.0,1410.0,1770.0,220.0,Ampere,NVIDIA,GDDR6,12045.0
-DS3_GPU_001,BM_GPU_043,MSI,GeForce RTX 3060 Ventus 2X 12G,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12,192,360.0,1320.0,1807.0,170.0,Ampere,NVIDIA,GDDR6,8783.0
-DS3_GPU_008,BM_GPU_044,Zotac,GAMING Twin Edge,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12,192,360.0,1320.0,1777.0,170.0,Ampere,NVIDIA,GDDR6,8750.0
-DS3_GPU_011,BM_GPU_045,ASUS,Dual GeForce RTX 3060 V2 OC Edition,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12,192,360.0,1320.0,1867.0,170.0,Ampere,NVIDIA,GDDR6,8870.0
-DS3_GPU_024,BM_GPU_046,Gigabyte,GAMING OC Rev 2.0,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12,192,360.0,1320.0,1837.0,180.0,Ampere,NVIDIA,GDDR6,8920.0
-DS3_GPU_025,BM_GPU_047,MSI,VENTUS 2X XS OC,nvidia_ampere_ga106,nvidia_ampere_3050_8gb,nvidia_ampere_ga106,8,128,224.0,1552.0,1807.0,130.0,Ampere,NVIDIA,GDDR6,6180.0
-DS3_GPU_004,BM_GPU_048,MSI,GeForce RTX 3050 6GB VENTUS 2X OC 6GB,nvidia_ampere_ga107,nvidia_ampere_3050_6gb,nvidia_ampere_ga107,6,96,168.0,1042.0,1492.0,70.0,Ampere,NVIDIA,GDDR6,4780.0
-DS3_GPU_022,BM_GPU_049,ASUS,GeForce RTX 3050 6GB DUAL OC 6GB,nvidia_ampere_ga107,nvidia_ampere_3050_6gb,nvidia_ampere_ga107,6,96,168.0,1042.0,1537.0,70.0,Ampere,NVIDIA,GDDR6,4820.0
-DS3_GPU_029,BM_GPU_050,XFX,Radeon RX 6750 XT Speedster QICK 319 Core 12GB,amd_rdna2_navi22,amd_rdna2_6750xt_12gb,amd_rdna2_navi22,12,192,432.0,2150.0,2600.0,250.0,RDNA 2,AMD,GDDR6,13820.0
-DS3_GPU_030,BM_GPU_051,XFX,Speedster SWFT 309,amd_rdna2_navi22,amd_rdna2_6700xt_12gb,amd_rdna2_navi22,12,192,384.0,2321.0,2581.0,230.0,RDNA 2,AMD,GDDR6,11960.0
-DS3_GPU_037,BM_GPU_052,Sapphire,Radeon RX 6700 XT PULSE 12GB,amd_rdna2_navi22,amd_rdna2_6700xt_12gb,amd_rdna2_navi22,12,192,384.0,2321.0,2581.0,230.0,RDNA 2,AMD,GDDR6,12040.0
-DS3_GPU_043,BM_GPU_053,XFX,Radeon RX 6650 XT Speedster SWFT 210 Core 8GB,amd_rdna2_navi23,amd_rdna2_6650xt_8gb,amd_rdna2_navi23,8,128,280.0,2055.0,2635.0,180.0,RDNA 2,AMD,GDDR6,10240.0
-DS3_GPU_005,BM_GPU_054,XFX,Speedster SWFT 210,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8,128,224.0,1626.0,2491.0,132.0,RDNA 2,AMD,GDDR6,8160.0
-DS3_GPU_046,BM_GPU_055,Gigabyte,EAGLE,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8,128,224.0,1626.0,2491.0,132.0,RDNA 2,AMD,GDDR6,8175.0
-gpu-intel-arc-b580-12gb,BM_GPU_056,Intel,Arc B580 12GB,intel_bmg_g21,intel_bmg_b580_12gb,intel_bmg_g21,12,192,456.0,2670.0,2670.0,190.0,Xe2-HPG,Intel,GDDR6,14719.0
-gpu-intel-arc-b570-10gb,BM_GPU_057,Intel,Arc B570 10GB,intel_bmg_g21,intel_bmg_b570_10gb,intel_bmg_g21,10,160,380.0,2500.0,2500.0,150.0,Xe2-HPG,Intel,GDDR6,12788.0
-gpu-nvidia-asus-rog-astral-rtx5090-o32g,BM_GPU_058,ASUS,ROG Astral GeForce RTX 5090 32GB GDDR7 OC Edition,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32,512,1792.0,2010.0,2410.0,575.0,Blackwell,NVIDIA,GDDR7,47760.0
-gpu-nvidia-asus-tuf-rtx5080-o16g,BM_GPU_059,ASUS,TUF Gaming GeForce RTX 5080 16GB GDDR7 OC Edition,nvidia_blackwell_gb203,nvidia_blackwell_5080_16gb,nvidia_blackwell_gb203,16,256,960.0,2300.0,2620.0,360.0,Blackwell,NVIDIA,GDDR7,31987.0
-gpu-rtx-5070-ti-16gb,BM_GPU_060,NVIDIA AIB,RTX 5070 Ti 16GB,nvidia_blackwell_gb203,nvidia_blackwell_5070ti_16gb,nvidia_blackwell_gb203,16,256,896.0,2300.0,2450.0,300.0,Blackwell,NVIDIA,GDDR7,27727.0
-gpu-rtx-5070,BM_GPU_061,NVIDIA AIB,RTX 5070,nvidia_blackwell_gb205,nvidia_blackwell_5070_12gb,nvidia_blackwell_gb205,12,192,672.0,2330.0,2510.0,250.0,Blackwell,NVIDIA,GDDR7,22267.0
-gpu-rtx-5060-ti-16gb,BM_GPU_062,NVIDIA AIB,RTX 5060 Ti 16GB,nvidia_blackwell_gb206,nvidia_blackwell_5060ti_16gb,nvidia_blackwell_gb206,16,128,448.0,2410.0,2570.0,180.0,Blackwell,NVIDIA,GDDR7,15599.0
-gpu-nvidia-asus-dual-rtx5060ti-o8g,BM_GPU_063,ASUS,Dual GeForce RTX 5060 Ti 8GB GDDR7 OC Edition,nvidia_blackwell_gb206,nvidia_blackwell_5060ti_8gb,nvidia_blackwell_gb206,8,128,448.0,2410.0,2570.0,180.0,Blackwell,NVIDIA,GDDR7,15643.0
-gpu-nvidia-asus-dual-rtx5060-o8g,BM_GPU_064,ASUS,Dual GeForce RTX 5060 8GB GDDR7 OC Edition,nvidia_blackwell_gb206,nvidia_blackwell_5060_8gb,nvidia_blackwell_gb206,8,128,448.0,2280.0,2500.0,145.0,Blackwell,NVIDIA,GDDR7,13620.0
-gpu-nvidia-asus-dual-rtx5050-8g,BM_GPU_065,ASUS,Dual GeForce RTX 5050 8GB GDDR6,nvidia_blackwell_gb207,nvidia_blackwell_5050_8gb,nvidia_blackwell_gb207,8,128,320.0,2310.0,2570.0,130.0,Blackwell,NVIDIA,GDDR6,10197.0
-gpu-amd-radeon-rx-9070-xt-16gb,BM_GPU_066,AMD,Radeon RX 9070 XT 16GB,amd_rdna4_navi48,amd_rdna4_9070xt_16gb,amd_rdna4_navi48,16,256,640.0,2400.0,2970.0,304.0,RDNA 4,AMD,GDDR6,29464.0
-gpu-amd-radeon-rx-9070-16gb,BM_GPU_067,AMD,Radeon RX 9070 16GB,amd_rdna4_navi48,amd_rdna4_9070_16gb,amd_rdna4_navi48,16,256,640.0,2070.0,2540.0,220.0,RDNA 4,AMD,GDDR6,26039.0
-gpu-amd-radeon-rx-9070-gre-12gb,BM_GPU_068,AMD,Radeon RX 9070 GRE 12GB,amd_rdna4_navi48,amd_rdna4_9070gre_12gb,amd_rdna4_navi48,12,192,432.0,2220.0,2790.0,240.0,RDNA 4,AMD,GDDR6,21407.0
-gpu-rx-9060-xt-16gb,BM_GPU_069,AMD AIB,RX 9060 XT 16GB,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16,128,320.0,2530.0,3130.0,150.0,RDNA 4,AMD,GDDR6,16422.0
-gpu-amd-radeon-rx-9060-xt-8gb,BM_GPU_070,AMD,Radeon RX 9060 XT 8GB,amd_rdna4_navi44,amd_rdna4_9060xt_8gb,amd_rdna4_navi44,8,128,320.0,2530.0,3130.0,170.0,RDNA 4,AMD,GDDR6,15762.0
-CAND_GPU_073,BM_GPU_071,Intel,Arc A770 16GB,intel_acm_g10,intel_acm_a770_16gb,intel_acm_g10,16,256,560.0,2100.0,2100.0,225.0,Xe-HPG,Intel,GDDR6,13129.0
-CAND_GPU_071,BM_GPU_072,Intel,Arc A750 8GB,intel_acm_g10,intel_acm_a750_8gb,intel_acm_g10,8,256,512.0,2050.0,2050.0,225.0,Xe-HPG,Intel,GDDR6,12407.0
-CAND_GPU_070,BM_GPU_073,Intel,Arc A580 8GB,intel_acm_g10,intel_acm_a580_8gb,intel_acm_g10,8,256,512.0,1700.0,1700.0,185.0,Xe-HPG,Intel,GDDR6,10365.0
-CAND_GPU_069,BM_GPU_074,Intel,Arc A380 6GB,intel_acm_g11,intel_acm_a380_6gb,intel_acm_g11,6,96,186.0,2000.0,2000.0,75.0,Xe-HPG,Intel,GDDR6,4409.0
-CAND_GPU_035,BM_GPU_075,NVIDIA,GeForce RTX 4090 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
-CAND_GPU_116,BM_GPU_076,Zotac,GAMING GeForce RTX 3080 Ti Trinity 12GB,nvidia_ampere_ga102,nvidia_ampere_3080ti_12gb,nvidia_ampere_ga102,12,384,912.4,1370.0,1665.0,350.0,Ampere,NVIDIA,GDDR6X,19698.0
-CAND_GPU_115,BM_GPU_077,Zotac,GAMING GeForce RTX 3080 Trinity OC 10GB,nvidia_ampere_ga102,nvidia_ampere_3080_10gb,nvidia_ampere_ga102,10,320,760.3,1440.0,1710.0,320.0,Ampere,NVIDIA,GDDR6X,17967.0
-CAND_GPU_132,BM_GPU_078,NVIDIA,GeForce RTX 3050 8GB,nvidia_ampere_ga106,nvidia_ampere_3050_8gb,nvidia_ampere_ga106,8,128,224.0,1552.0,1777.0,130.0,Ampere,NVIDIA,GDDR6,6193.0
-CAND_GPU_026,BM_GPU_079,NVIDIA,GeForce RTX 2080 Ti 11GB,nvidia_turing_tu102,nvidia_turing_2080ti_11gb,nvidia_turing_tu102,11,352,616.0,1350.0,1545.0,250.0,Turing,NVIDIA,GDDR6,13832.0
-CAND_GPU_023,BM_GPU_080,NVIDIA,GeForce RTX 2070 SUPER 8GB,nvidia_turing_tu104,nvidia_turing_2070s_8gb,nvidia_turing_tu104,8,256,448.0,1605.0,1770.0,215.0,Turing,NVIDIA,GDDR6,10265.0
-CAND_GPU_022,BM_GPU_081,NVIDIA,GeForce RTX 2070 8GB,nvidia_turing_tu106,nvidia_turing_2070_8gb,nvidia_turing_tu106,8,256,448.0,1410.0,1620.0,175.0,Turing,NVIDIA,GDDR6,8874.0
-CAND_GPU_014,BM_GPU_082,NVIDIA,GeForce GTX 1650 4GB,nvidia_turing_tu117,nvidia_turing_1650_4gb,nvidia_turing_tu117,4,128,128.0,1485.0,1665.0,75.0,Turing,NVIDIA,GDDR5,3306.0
-CAND_GPU_010,BM_GPU_083,NVIDIA,GeForce GTX 1070 Ti 8GB,nvidia_pascal_gp104,nvidia_pascal_1070ti_8gb,nvidia_pascal_gp104,8,256,256.0,1607.0,1683.0,180.0,Pascal,NVIDIA,GDDR5,6912.0
-CAND_GPU_005,BM_GPU_084,NVIDIA,GeForce GTX 1050 2GB,nvidia_pascal_gp107,nvidia_pascal_1050_2gb,nvidia_pascal_gp107,2,128,112.0,1354.0,1455.0,75.0,Pascal,NVIDIA,GDDR5,1851.0
-CAND_GPU_001,BM_GPU_085,NVIDIA,GeForce GTX 960 2GB,nvidia_maxwell_gm206,nvidia_maxwell_960_2gb,nvidia_maxwell_gm206,2,128,112.0,1127.0,1178.0,120.0,Maxwell,NVIDIA,GDDR5,1985.0
-CAND_GPU_064,BM_GPU_086,AMD,Radeon RX 6950 XT 16GB,amd_rdna2_navi21,amd_rdna2_6950xt_16gb,amd_rdna2_navi21,16,256,576.0,1890.0,2310.0,335.0,RDNA 2,AMD,GDDR6,20969.0
-CAND_GPU_063,BM_GPU_087,AMD,Radeon RX 6900 XT 16GB,amd_rdna2_navi21,amd_rdna2_6900xt_16gb,amd_rdna2_navi21,16,256,512.0,1825.0,2250.0,300.0,RDNA 2,AMD,GDDR6,19969.0
-CAND_GPU_106,BM_GPU_088,PowerColor,Red Devil Radeon RX 6800 XT 16GB,amd_rdna2_navi21,amd_rdna2_6800xt_16gb,amd_rdna2_navi21,16,256,512.0,1825.0,2250.0,300.0,RDNA 2,AMD,GDDR6,18732.0
-CAND_GPU_060,BM_GPU_089,AMD,Radeon RX 6600 XT 8GB,amd_rdna2_navi23,amd_rdna2_6600xt_8gb,amd_rdna2_navi23,8,128,256.0,1968.0,2589.0,160.0,RDNA 2,AMD,GDDR6,9463.0
-CAND_GPU_058,BM_GPU_090,AMD,Radeon RX 6500 XT 4GB,amd_rdna2_navi24,amd_rdna2_6500xt_4gb,amd_rdna2_navi24,4,64,144.0,2310.0,2815.0,107.0,RDNA 2,AMD,GDDR6,4914.0
-CAND_GPU_057,BM_GPU_091,AMD,Radeon RX 6400 4GB,amd_rdna2_navi24,amd_rdna2_6400_4gb,amd_rdna2_navi24,4,64,128.0,1923.0,2321.0,53.0,RDNA 2,AMD,GDDR6,3520.0
-CAND_GPU_053,BM_GPU_092,AMD,Radeon RX 5500 XT 8GB,amd_rdna1_navi14,amd_rdna1_5500xt_8gb,amd_rdna1_navi14,8,128,224.0,1607.0,1845.0,130.0,RDNA 1,AMD,GDDR6,4961.0
-CAND_GPU_048,BM_GPU_093,AMD,Radeon RX 590 8GB,amd_polaris_p30,amd_polaris_590_8gb,amd_polaris_p30,8,256,256.0,1469.0,1545.0,225.0,Polaris,AMD,GDDR5,4804.0
-CAND_GPU_046,BM_GPU_094,AMD,Radeon RX 570 8GB,amd_polaris_p20,amd_polaris_570_8gb,amd_polaris_p20,8,256,224.0,1168.0,1244.0,150.0,Polaris,AMD,GDDR5,3882.0
-CAND_GPU_041,BM_GPU_095,AMD,Radeon RX 470 4GB,amd_polaris_p10,amd_polaris_470_4gb,amd_polaris_p10,4,256,211.0,926.0,1206.0,120.0,Polaris,AMD,GDDR5,3549.0
-CAND_GPU_131,BM_GPU_096,AMD,Radeon RX 560 2GB,amd_polaris_p21,amd_polaris_560_2gb,amd_polaris_p21,2,128,112.0,1175.0,1275.0,75.0,Polaris,AMD,GDDR5,2004.0
-CAND_GPU_079,BM_GPU_097,ASUS,ROG Strix GeForce RTX 4090 OC Edition 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2610.0,500.0,Ada Lovelace,NVIDIA,GDDR6X,36742.0
-CAND_GPU_080,BM_GPU_098,ASUS,TUF Gaming GeForce RTX 4090 OG OC 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2565.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
-CAND_GPU_088,BM_GPU_099,MSI,GeForce RTX 4090 GAMING X TRIO 24G,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2595.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
-CAND_GPU_095,BM_GPU_100,Gigabyte,GeForce RTX 4090 WINDFORCE V2 24G,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
-CAND_GPU_119,BM_GPU_101,Zotac,GAMING GeForce RTX 4090 Trinity 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
-CAND_GPU_122,BM_GPU_102,PNY,GeForce RTX 4090 24GB XLR8 Gaming VERTO EPIC-X RGB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+DS3_GPU_036,BM_GPU_001,ASUS,ROG STRIX GAMING OC,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2640.0,500.0,Ada Lovelace,NVIDIA,GDDR6X,36742.0
+DS3_GPU_035,BM_GPU_002,ASUS,GeForce RTX 4080 SUPER TUF GAMING OC 16GB,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16.0,256,736.0,2210.0,2640.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,28642.0
+DS3_GPU_048,BM_GPU_003,Gigabyte,WINDFORCE V2,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16.0,256,736.0,2210.0,2550.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,28305.0
+DS3_GPU_009,BM_GPU_004,ASUS,GeForce RTX 4070 Ti SUPER TUF GAMING OC 16GB,nvidia_ada_ad103,nvidia_ada_4070tis_16gb,nvidia_ada_ad103,16.0,256,672.0,2340.0,2670.0,285.0,Ada Lovelace,NVIDIA,GDDR6X,24312.0
+DS3_GPU_050,BM_GPU_005,ASUS,GeForce RTX 4070 Ti TUF GAMING OC 12GB,nvidia_ada_ad104,nvidia_ada_4070ti_12gb,nvidia_ada_ad104,12.0,192,504.0,2310.0,2760.0,285.0,Ada Lovelace,NVIDIA,GDDR6X,23124.0
+DS3_GPU_007,BM_GPU_006,Gigabyte,GeForce RTX 4070 SUPER WINDFORCE OC 12GB,nvidia_ada_ad104,nvidia_ada_4070s_12gb,nvidia_ada_ad104,12.0,192,504.0,1980.0,2505.0,220.0,Ada Lovelace,NVIDIA,GDDR6X,21180.0
+DS3_GPU_049,BM_GPU_007,MSI,GeForce RTX 4070 SUPER VENTUS 2X OC 12GB,nvidia_ada_ad104,nvidia_ada_4070s_12gb,nvidia_ada_ad104,12.0,192,504.0,1980.0,2520.0,220.0,Ada Lovelace,NVIDIA,GDDR6X,21245.0
+DS3_GPU_015,BM_GPU_008,Gigabyte,GeForce RTX 4070 WINDFORCE OC 12GB,nvidia_ada_ad104,nvidia_ada_4070_12gb,nvidia_ada_ad104,12.0,192,504.0,1920.0,2490.0,200.0,Ada Lovelace,NVIDIA,GDDR6X,17890.0
+DS3_GPU_027,BM_GPU_009,ASUS,GeForce RTX 4060 Ti DUAL EVO OC 8GB,nvidia_ada_ad106,nvidia_ada_4060ti_8gb,nvidia_ada_ad106,8.0,128,288.0,2310.0,2595.0,160.0,Ada Lovelace,NVIDIA,GDDR6,13620.0
+DS3_GPU_040,BM_GPU_010,ASUS,GeForce RTX 4060 Ti DUAL EVO OC 16GB,nvidia_ada_ad106,nvidia_ada_4060ti_16gb,nvidia_ada_ad106,16.0,128,288.0,2310.0,2625.0,165.0,Ada Lovelace,NVIDIA,GDDR6,13655.0
+DS3_GPU_047,BM_GPU_011,MSI,GeForce RTX 4060 Ti VENTUS 2X BLACK OC 16GB,nvidia_ada_ad106,nvidia_ada_4060ti_16gb,nvidia_ada_ad106,16.0,128,288.0,2310.0,2625.0,165.0,Ada Lovelace,NVIDIA,GDDR6,13580.0
+DS3_GPU_003,BM_GPU_012,MSI,GeForce RTX 4060 VENTUS 2X BLACK OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8.0,128,272.0,1830.0,2505.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10580.0
+DS3_GPU_012,BM_GPU_013,ASUS,DUAL OC V2,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8.0,128,272.0,1830.0,2535.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10685.0
+DS3_GPU_013,BM_GPU_014,ASUS,GeForce RTX 4060 DUAL EVO OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8.0,128,272.0,1830.0,2535.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10685.0
+DS3_GPU_018,BM_GPU_015,Gigabyte,GeForce RTX 4060 WINDFORCE OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8.0,128,272.0,1830.0,2475.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10540.0
+DS3_GPU_032,BM_GPU_016,Gigabyte,GeForce RTX 4060 GAMING OC 8GB,nvidia_ada_ad107,nvidia_ada_4060_8gb,nvidia_ada_ad107,8.0,128,272.0,1830.0,2550.0,115.0,Ada Lovelace,NVIDIA,GDDR6,10760.0
+gpu-amd-radeon-rx-7900-xtx-24gb,BM_GPU_017,AMD,Radeon RX 7900 XTX 24GB,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24.0,384,960.0,1855.0,2499.0,355.0,RDNA 3,AMD,GDDR6,27958.0
+DS3_GPU_010,BM_GPU_018,XFX,Speedster MERC 310 Black Edition,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24.0,384,960.0,1900.0,2615.0,410.0,RDNA 3,AMD,GDDR6,28680.0
+DS3_GPU_039,BM_GPU_019,Sapphire,Radeon RX 7900 XTX NITRO+ 24GB,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24.0,384,960.0,2000.0,2680.0,420.0,RDNA 3,AMD,GDDR6,30285.0
+DS3_GPU_017,BM_GPU_020,XFX,Speedster MERC 310,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20.0,320,800.0,1775.0,2535.0,315.0,RDNA 3,AMD,GDDR6,25840.0
+DS3_GPU_028,BM_GPU_021,XFX,RX-79TMBABF9,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20.0,320,800.0,1500.0,2394.0,300.0,RDNA 3,AMD,GDDR6,25345.0
+gpu-amd-radeon-rx-7900-gre-16gb,BM_GPU_022,AMD,Radeon RX 7900 GRE 16GB,amd_rdna3_navi31,amd_rdna3_7900gre_16gb,amd_rdna3_navi31,16.0,256,576.0,1270.0,2245.0,260.0,RDNA 3,AMD,GDDR6,21520.0
+gpu-amd-radeon-rx-7800-xt-16gb,BM_GPU_023,AMD,Radeon RX 7800 XT 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18850.0
+DS3_GPU_006,BM_GPU_024,PowerColor,RX7800XT 16G-P,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1295.0,2525.0,263.0,RDNA 3,AMD,GDDR6,19250.0
+DS3_GPU_016,BM_GPU_025,Gigabyte,Radeon RX 7800 XT GAMING OC 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1624.0,2565.0,280.0,RDNA 3,AMD,GDDR6,19420.0
+DS3_GPU_023,BM_GPU_026,XFX,Radeon RX 7800 XT Speedster QICK 319 Core 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18920.0
+DS3_GPU_034,BM_GPU_027,Sapphire,Radeon RX 7800 XT NITRO+ 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1624.0,2565.0,288.0,RDNA 3,AMD,GDDR6,19850.0
+DS3_GPU_041,BM_GPU_028,ASUS,Radeon RX 7800 XT DUAL OC 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1624.0,2520.0,270.0,RDNA 3,AMD,GDDR6,19340.0
+DS3_GPU_042,BM_GPU_029,Sapphire,Radeon RX 7800 XT PULSE 16GB,amd_rdna3_navi32,amd_rdna3_7800xt_16gb,amd_rdna3_navi32,16.0,256,624.0,1295.0,2430.0,263.0,RDNA 3,AMD,GDDR6,18890.0
+gpu-amd-radeon-rx-7700-xt-12gb,BM_GPU_030,AMD,Radeon RX 7700 XT 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12.0,192,432.0,1435.0,2544.0,245.0,RDNA 3,AMD,GDDR6,16850.0
+DS3_GPU_019,BM_GPU_031,Gigabyte,Radeon RX 7700 XT GAMING OC 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12.0,192,432.0,1700.0,2599.0,260.0,RDNA 3,AMD,GDDR6,17210.0
+DS3_GPU_026,BM_GPU_032,XFX,Radeon RX 7700 XT Speedster SWFT 210 Core 12GB,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12.0,192,432.0,1425.0,2544.0,245.0,RDNA 3,AMD,GDDR6,16880.0
+DS3_GPU_031,BM_GPU_033,XFX,Speedster QICK 319 BLACK,amd_rdna3_navi32,amd_rdna3_7700xt_12gb,amd_rdna3_navi32,12.0,192,432.0,1700.0,2599.0,260.0,RDNA 3,AMD,GDDR6,17150.0
+DS3_GPU_002,BM_GPU_034,Gigabyte,Radeon RX 7600 XT GAMING OC 16GB,amd_rdna3_navi33,amd_rdna3_7600xt_16gb,amd_rdna3_navi33,16.0,128,288.0,1720.0,2810.0,190.0,RDNA 3,AMD,GDDR6,11280.0
+gpu-amd-radeon-rx-7600-8gb,BM_GPU_035,AMD,Radeon RX 7600 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8.0,128,288.0,1720.0,2655.0,165.0,RDNA 3,AMD,GDDR6,10687.0
+DS3_GPU_014,BM_GPU_036,ASUS,Radeon RX 7600 DUAL EVO OC 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8.0,128,288.0,1720.0,2715.0,175.0,RDNA 3,AMD,GDDR6,10850.0
+DS3_GPU_020,BM_GPU_037,Gigabyte,Radeon RX 7600 GAMING OC 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8.0,128,288.0,1720.0,2755.0,180.0,RDNA 3,AMD,GDDR6,10895.0
+DS3_GPU_038,BM_GPU_038,Sapphire,Radeon RX 7600 PULSE 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8.0,128,288.0,1720.0,2755.0,180.0,RDNA 3,AMD,GDDR6,10820.0
+DS3_GPU_044,BM_GPU_039,XFX,Radeon RX 7600 Speedster SWFT 210 Core 8GB,amd_rdna3_navi33,amd_rdna3_7600_8gb,amd_rdna3_navi33,8.0,128,288.0,1720.0,2655.0,165.0,RDNA 3,AMD,GDDR6,10740.0
+DS3_GPU_021,BM_GPU_040,ASUS,GeForce RTX 3070 TUF GAMING OC 8GB,nvidia_ampere_ga104,nvidia_ampere_3070_8gb,nvidia_ampere_ga104,8.0,256,448.0,1500.0,1845.0,240.0,Ampere,NVIDIA,GDDR6,14180.0
+DS3_GPU_045,BM_GPU_041,Gigabyte,GeForce RTX 3070 GAMING OC 8GB,nvidia_ampere_ga104,nvidia_ampere_3070_8gb,nvidia_ampere_ga104,8.0,256,448.0,1500.0,1815.0,270.0,Ampere,NVIDIA,GDDR6,14150.0
+DS3_GPU_033,BM_GPU_042,MSI,GeForce RTX 3060 Ti GAMING X,nvidia_ampere_ga104,nvidia_ampere_3060ti_8gb,nvidia_ampere_ga104,8.0,256,448.0,1410.0,1770.0,220.0,Ampere,NVIDIA,GDDR6,12045.0
+DS3_GPU_001,BM_GPU_043,MSI,GeForce RTX 3060 Ventus 2X 12G,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12.0,192,360.0,1320.0,1807.0,170.0,Ampere,NVIDIA,GDDR6,8783.0
+DS3_GPU_008,BM_GPU_044,Zotac,GAMING Twin Edge,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12.0,192,360.0,1320.0,1777.0,170.0,Ampere,NVIDIA,GDDR6,8750.0
+DS3_GPU_011,BM_GPU_045,ASUS,Dual GeForce RTX 3060 V2 OC Edition,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12.0,192,360.0,1320.0,1867.0,170.0,Ampere,NVIDIA,GDDR6,8870.0
+DS3_GPU_024,BM_GPU_046,Gigabyte,GAMING OC Rev 2.0,nvidia_ampere_ga106,nvidia_ampere_3060_12gb,nvidia_ampere_ga106,12.0,192,360.0,1320.0,1837.0,180.0,Ampere,NVIDIA,GDDR6,8920.0
+DS3_GPU_025,BM_GPU_047,MSI,VENTUS 2X XS OC,nvidia_ampere_ga106,nvidia_ampere_3050_8gb,nvidia_ampere_ga106,8.0,128,224.0,1552.0,1807.0,130.0,Ampere,NVIDIA,GDDR6,6180.0
+DS3_GPU_004,BM_GPU_048,MSI,GeForce RTX 3050 6GB VENTUS 2X OC 6GB,nvidia_ampere_ga107,nvidia_ampere_3050_6gb,nvidia_ampere_ga107,6.0,96,168.0,1042.0,1492.0,70.0,Ampere,NVIDIA,GDDR6,4780.0
+DS3_GPU_022,BM_GPU_049,ASUS,GeForce RTX 3050 6GB DUAL OC 6GB,nvidia_ampere_ga107,nvidia_ampere_3050_6gb,nvidia_ampere_ga107,6.0,96,168.0,1042.0,1537.0,70.0,Ampere,NVIDIA,GDDR6,4820.0
+DS3_GPU_029,BM_GPU_050,XFX,Radeon RX 6750 XT Speedster QICK 319 Core 12GB,amd_rdna2_navi22,amd_rdna2_6750xt_12gb,amd_rdna2_navi22,12.0,192,432.0,2150.0,2600.0,250.0,RDNA 2,AMD,GDDR6,13820.0
+DS3_GPU_030,BM_GPU_051,XFX,Speedster SWFT 309,amd_rdna2_navi22,amd_rdna2_6700xt_12gb,amd_rdna2_navi22,12.0,192,384.0,2321.0,2581.0,230.0,RDNA 2,AMD,GDDR6,11960.0
+DS3_GPU_037,BM_GPU_052,Sapphire,Radeon RX 6700 XT PULSE 12GB,amd_rdna2_navi22,amd_rdna2_6700xt_12gb,amd_rdna2_navi22,12.0,192,384.0,2321.0,2581.0,230.0,RDNA 2,AMD,GDDR6,12040.0
+DS3_GPU_043,BM_GPU_053,XFX,Radeon RX 6650 XT Speedster SWFT 210 Core 8GB,amd_rdna2_navi23,amd_rdna2_6650xt_8gb,amd_rdna2_navi23,8.0,128,280.0,2055.0,2635.0,180.0,RDNA 2,AMD,GDDR6,10240.0
+DS3_GPU_005,BM_GPU_054,XFX,Speedster SWFT 210,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8.0,128,224.0,1626.0,2491.0,132.0,RDNA 2,AMD,GDDR6,8160.0
+DS3_GPU_046,BM_GPU_055,Gigabyte,EAGLE,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8.0,128,224.0,1626.0,2491.0,132.0,RDNA 2,AMD,GDDR6,8175.0
+gpu-intel-arc-b580-12gb,BM_GPU_056,Intel,Arc B580 12GB,intel_bmg_g21,intel_bmg_b580_12gb,intel_bmg_g21,12.0,192,456.0,2670.0,2670.0,190.0,Xe2-HPG,Intel,GDDR6,14719.0
+gpu-intel-arc-b570-10gb,BM_GPU_057,Intel,Arc B570 10GB,intel_bmg_g21,intel_bmg_b570_10gb,intel_bmg_g21,10.0,160,380.0,2500.0,2500.0,150.0,Xe2-HPG,Intel,GDDR6,12788.0
+gpu-nvidia-asus-rog-astral-rtx5090-o32g,BM_GPU_058,ASUS,ROG Astral GeForce RTX 5090 32GB GDDR7 OC Edition,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2010.0,2410.0,575.0,Blackwell,NVIDIA,GDDR7,47760.0
+gpu-nvidia-asus-tuf-rtx5080-o16g,BM_GPU_059,ASUS,TUF Gaming GeForce RTX 5080 16GB GDDR7 OC Edition,nvidia_blackwell_gb203,nvidia_blackwell_5080_16gb,nvidia_blackwell_gb203,16.0,256,960.0,2300.0,2620.0,360.0,Blackwell,NVIDIA,GDDR7,31987.0
+gpu-rtx-5070-ti-16gb,BM_GPU_060,NVIDIA AIB,RTX 5070 Ti 16GB,nvidia_blackwell_gb203,nvidia_blackwell_5070ti_16gb,nvidia_blackwell_gb203,16.0,256,896.0,2300.0,2450.0,300.0,Blackwell,NVIDIA,GDDR7,27727.0
+gpu-rtx-5070,BM_GPU_061,NVIDIA AIB,RTX 5070,nvidia_blackwell_gb205,nvidia_blackwell_5070_12gb,nvidia_blackwell_gb205,12.0,192,672.0,2330.0,2510.0,250.0,Blackwell,NVIDIA,GDDR7,22267.0
+gpu-rtx-5060-ti-16gb,BM_GPU_062,NVIDIA AIB,RTX 5060 Ti 16GB,nvidia_blackwell_gb206,nvidia_blackwell_5060ti_16gb,nvidia_blackwell_gb206,16.0,128,448.0,2410.0,2570.0,180.0,Blackwell,NVIDIA,GDDR7,15599.0
+gpu-nvidia-asus-dual-rtx5060ti-o8g,BM_GPU_063,ASUS,Dual GeForce RTX 5060 Ti 8GB GDDR7 OC Edition,nvidia_blackwell_gb206,nvidia_blackwell_5060ti_8gb,nvidia_blackwell_gb206,8.0,128,448.0,2410.0,2570.0,180.0,Blackwell,NVIDIA,GDDR7,15643.0
+gpu-nvidia-asus-dual-rtx5060-o8g,BM_GPU_064,ASUS,Dual GeForce RTX 5060 8GB GDDR7 OC Edition,nvidia_blackwell_gb206,nvidia_blackwell_5060_8gb,nvidia_blackwell_gb206,8.0,128,448.0,2280.0,2500.0,145.0,Blackwell,NVIDIA,GDDR7,13620.0
+gpu-nvidia-asus-dual-rtx5050-8g,BM_GPU_065,ASUS,Dual GeForce RTX 5050 8GB GDDR6,nvidia_blackwell_gb207,nvidia_blackwell_5050_8gb,nvidia_blackwell_gb207,8.0,128,320.0,2310.0,2570.0,130.0,Blackwell,NVIDIA,GDDR6,10197.0
+gpu-amd-radeon-rx-9070-xt-16gb,BM_GPU_066,AMD,Radeon RX 9070 XT 16GB,amd_rdna4_navi48,amd_rdna4_9070xt_16gb,amd_rdna4_navi48,16.0,256,640.0,2400.0,2970.0,304.0,RDNA 4,AMD,GDDR6,29464.0
+gpu-amd-radeon-rx-9070-16gb,BM_GPU_067,AMD,Radeon RX 9070 16GB,amd_rdna4_navi48,amd_rdna4_9070_16gb,amd_rdna4_navi48,16.0,256,640.0,2070.0,2540.0,220.0,RDNA 4,AMD,GDDR6,26039.0
+gpu-amd-radeon-rx-9070-gre-12gb,BM_GPU_068,AMD,Radeon RX 9070 GRE 12GB,amd_rdna4_navi48,amd_rdna4_9070gre_12gb,amd_rdna4_navi48,12.0,192,432.0,2220.0,2790.0,240.0,RDNA 4,AMD,GDDR6,21407.0
+gpu-rx-9060-xt-16gb,BM_GPU_069,AMD AIB,RX 9060 XT 16GB,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2530.0,3130.0,150.0,RDNA 4,AMD,GDDR6,16422.0
+gpu-amd-radeon-rx-9060-xt-8gb,BM_GPU_070,AMD,Radeon RX 9060 XT 8GB,amd_rdna4_navi44,amd_rdna4_9060xt_8gb,amd_rdna4_navi44,8.0,128,320.0,2530.0,3130.0,170.0,RDNA 4,AMD,GDDR6,15762.0
+CAND_GPU_073,BM_GPU_071,Intel,Arc A770 16GB,intel_acm_g10,intel_acm_a770_16gb,intel_acm_g10,16.0,256,560.0,2100.0,2100.0,225.0,Xe-HPG,Intel,GDDR6,13129.0
+CAND_GPU_071,BM_GPU_072,Intel,Arc A750 8GB,intel_acm_g10,intel_acm_a750_8gb,intel_acm_g10,8.0,256,512.0,2050.0,2050.0,225.0,Xe-HPG,Intel,GDDR6,12407.0
+CAND_GPU_070,BM_GPU_073,Intel,Arc A580 8GB,intel_acm_g10,intel_acm_a580_8gb,intel_acm_g10,8.0,256,512.0,1700.0,1700.0,185.0,Xe-HPG,Intel,GDDR6,10365.0
+CAND_GPU_069,BM_GPU_074,Intel,Arc A380 6GB,intel_acm_g11,intel_acm_a380_6gb,intel_acm_g11,6.0,96,186.0,2000.0,2000.0,75.0,Xe-HPG,Intel,GDDR6,4409.0
+CAND_GPU_035,BM_GPU_075,NVIDIA,GeForce RTX 4090 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_116,BM_GPU_076,Zotac,GAMING GeForce RTX 3080 Ti Trinity 12GB,nvidia_ampere_ga102,nvidia_ampere_3080ti_12gb,nvidia_ampere_ga102,12.0,384,912.4,1370.0,1665.0,350.0,Ampere,NVIDIA,GDDR6X,19698.0
+CAND_GPU_115,BM_GPU_077,Zotac,GAMING GeForce RTX 3080 Trinity OC 10GB,nvidia_ampere_ga102,nvidia_ampere_3080_10gb,nvidia_ampere_ga102,10.0,320,760.3,1440.0,1710.0,320.0,Ampere,NVIDIA,GDDR6X,17967.0
+CAND_GPU_132,BM_GPU_078,NVIDIA,GeForce RTX 3050 8GB,nvidia_ampere_ga106,nvidia_ampere_3050_8gb,nvidia_ampere_ga106,8.0,128,224.0,1552.0,1777.0,130.0,Ampere,NVIDIA,GDDR6,6193.0
+CAND_GPU_026,BM_GPU_079,NVIDIA,GeForce RTX 2080 Ti 11GB,nvidia_turing_tu102,nvidia_turing_2080ti_11gb,nvidia_turing_tu102,11.0,352,616.0,1350.0,1545.0,250.0,Turing,NVIDIA,GDDR6,13832.0
+CAND_GPU_023,BM_GPU_080,NVIDIA,GeForce RTX 2070 SUPER 8GB,nvidia_turing_tu104,nvidia_turing_2070s_8gb,nvidia_turing_tu104,8.0,256,448.0,1605.0,1770.0,215.0,Turing,NVIDIA,GDDR6,10265.0
+CAND_GPU_022,BM_GPU_081,NVIDIA,GeForce RTX 2070 8GB,nvidia_turing_tu106,nvidia_turing_2070_8gb,nvidia_turing_tu106,8.0,256,448.0,1410.0,1620.0,175.0,Turing,NVIDIA,GDDR6,8874.0
+CAND_GPU_014,BM_GPU_082,NVIDIA,GeForce GTX 1650 4GB,nvidia_turing_tu117,nvidia_turing_1650_4gb,nvidia_turing_tu117,4.0,128,128.0,1485.0,1665.0,75.0,Turing,NVIDIA,GDDR5,3306.0
+CAND_GPU_010,BM_GPU_083,NVIDIA,GeForce GTX 1070 Ti 8GB,nvidia_pascal_gp104,nvidia_pascal_1070ti_8gb,nvidia_pascal_gp104,8.0,256,256.0,1607.0,1683.0,180.0,Pascal,NVIDIA,GDDR5,6912.0
+CAND_GPU_005,BM_GPU_084,NVIDIA,GeForce GTX 1050 2GB,nvidia_pascal_gp107,nvidia_pascal_1050_2gb,nvidia_pascal_gp107,2.0,128,112.0,1354.0,1455.0,75.0,Pascal,NVIDIA,GDDR5,1851.0
+CAND_GPU_001,BM_GPU_085,NVIDIA,GeForce GTX 960 2GB,nvidia_maxwell_gm206,nvidia_maxwell_960_2gb,nvidia_maxwell_gm206,2.0,128,112.0,1127.0,1178.0,120.0,Maxwell,NVIDIA,GDDR5,1985.0
+CAND_GPU_064,BM_GPU_086,AMD,Radeon RX 6950 XT 16GB,amd_rdna2_navi21,amd_rdna2_6950xt_16gb,amd_rdna2_navi21,16.0,256,576.0,1890.0,2310.0,335.0,RDNA 2,AMD,GDDR6,20969.0
+CAND_GPU_063,BM_GPU_087,AMD,Radeon RX 6900 XT 16GB,amd_rdna2_navi21,amd_rdna2_6900xt_16gb,amd_rdna2_navi21,16.0,256,512.0,1825.0,2250.0,300.0,RDNA 2,AMD,GDDR6,19969.0
+CAND_GPU_106,BM_GPU_088,PowerColor,Red Devil Radeon RX 6800 XT 16GB,amd_rdna2_navi21,amd_rdna2_6800xt_16gb,amd_rdna2_navi21,16.0,256,512.0,1825.0,2250.0,300.0,RDNA 2,AMD,GDDR6,18732.0
+CAND_GPU_060,BM_GPU_089,AMD,Radeon RX 6600 XT 8GB,amd_rdna2_navi23,amd_rdna2_6600xt_8gb,amd_rdna2_navi23,8.0,128,256.0,1968.0,2589.0,160.0,RDNA 2,AMD,GDDR6,9463.0
+CAND_GPU_058,BM_GPU_090,AMD,Radeon RX 6500 XT 4GB,amd_rdna2_navi24,amd_rdna2_6500xt_4gb,amd_rdna2_navi24,4.0,64,144.0,2310.0,2815.0,107.0,RDNA 2,AMD,GDDR6,4914.0
+CAND_GPU_057,BM_GPU_091,AMD,Radeon RX 6400 4GB,amd_rdna2_navi24,amd_rdna2_6400_4gb,amd_rdna2_navi24,4.0,64,128.0,1923.0,2321.0,53.0,RDNA 2,AMD,GDDR6,3520.0
+CAND_GPU_053,BM_GPU_092,AMD,Radeon RX 5500 XT 8GB,amd_rdna1_navi14,amd_rdna1_5500xt_8gb,amd_rdna1_navi14,8.0,128,224.0,1607.0,1845.0,130.0,RDNA 1,AMD,GDDR6,4961.0
+CAND_GPU_048,BM_GPU_093,AMD,Radeon RX 590 8GB,amd_polaris_p30,amd_polaris_590_8gb,amd_polaris_p30,8.0,256,256.0,1469.0,1545.0,225.0,Polaris,AMD,GDDR5,4804.0
+CAND_GPU_046,BM_GPU_094,AMD,Radeon RX 570 8GB,amd_polaris_p20,amd_polaris_570_8gb,amd_polaris_p20,8.0,256,224.0,1168.0,1244.0,150.0,Polaris,AMD,GDDR5,3882.0
+CAND_GPU_041,BM_GPU_095,AMD,Radeon RX 470 4GB,amd_polaris_p10,amd_polaris_470_4gb,amd_polaris_p10,4.0,256,211.0,926.0,1206.0,120.0,Polaris,AMD,GDDR5,3549.0
+CAND_GPU_131,BM_GPU_096,AMD,Radeon RX 560 2GB,amd_polaris_p21,amd_polaris_560_2gb,amd_polaris_p21,2.0,128,112.0,1175.0,1275.0,75.0,Polaris,AMD,GDDR5,2004.0
+CAND_GPU_079,BM_GPU_097,ASUS,ROG Strix GeForce RTX 4090 OC Edition 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2610.0,500.0,Ada Lovelace,NVIDIA,GDDR6X,36742.0
+CAND_GPU_080,BM_GPU_098,ASUS,TUF Gaming GeForce RTX 4090 OG OC 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2565.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_088,BM_GPU_099,MSI,GeForce RTX 4090 GAMING X TRIO 24G,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2595.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_095,BM_GPU_100,Gigabyte,GeForce RTX 4090 WINDFORCE V2 24G,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_119,BM_GPU_101,Zotac,GAMING GeForce RTX 4090 Trinity 24GB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_122,BM_GPU_102,PNY,GeForce RTX 4090 24GB XLR8 Gaming VERTO EPIC-X RGB,nvidia_ada_ad102,nvidia_ada_4090_24gb,nvidia_ada_ad102,24.0,384,1008.0,2235.0,2520.0,450.0,Ada Lovelace,NVIDIA,GDDR6X,36676.0
+CAND_GPU_008,BM_GPU_103,NVIDIA,GeForce GTX 1060 6GB,nvidia_pascal_gp106,nvidia_pascal_1060_6gb,nvidia_pascal_gp106,6.0,192,192.2,1506.0,1708.0,120.0,Pascal,NVIDIA,GDDR5,4150.0
+CAND_GPU_012,BM_GPU_104,NVIDIA,GeForce GTX 1080 Ti 11GB,nvidia_pascal_gp102,nvidia_pascal_1080ti_11gb,nvidia_pascal_gp102,11.0,352,484.4,1480.0,1582.0,250.0,Pascal,NVIDIA,GDDR5X,9525.0
+CAND_GPU_017,BM_GPU_105,NVIDIA,GeForce GTX 1660 SUPER 6GB,nvidia_turing_tu116,nvidia_turing_1660s_6gb,nvidia_turing_tu116,6.0,192,336.0,1530.0,1785.0,125.0,Turing,NVIDIA,GDDR6,6133.0
+CAND_GPU_019,BM_GPU_106,NVIDIA,GeForce RTX 2060 6GB,nvidia_turing_tu106,nvidia_turing_2060_6gb,nvidia_turing_tu106,6.0,192,336.0,1365.0,1680.0,160.0,Turing,NVIDIA,GDDR6,8096.0
+CAND_GPU_021,BM_GPU_107,NVIDIA,GeForce RTX 2060 SUPER 8GB,nvidia_turing_tu106,nvidia_turing_2060s_8gb,nvidia_turing_tu106,8.0,256,448.0,1470.0,1650.0,175.0,Turing,NVIDIA,GDDR6,8744.0
+CAND_GPU_034,BM_GPU_108,NVIDIA,GeForce RTX 4080 16GB,nvidia_ada_ad103,nvidia_ada_4080_16gb,nvidia_ada_ad103,16.0,256,716.8,2205.0,2505.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,27724.0
+CAND_GPU_144,BM_GPU_109,Intel,Arc B580 Limited Edition 12GB,intel_bmg_g21,intel_bmg_b580_12gb,intel_bmg_g21,12.0,192,456.0,2670.0,2670.0,190.0,Xe2-HPG,Intel,GDDR6,14819.0
+CAND_GPU_145,BM_GPU_110,Intel,Arc B570 Limited Edition 10GB,intel_bmg_g21,intel_bmg_b570_10gb,intel_bmg_g21,10.0,160,380.0,2500.0,2500.0,150.0,Xe2-HPG,Intel,GDDR6,12473.0
+CAND_GPU_068,BM_GPU_111,Intel,Arc A310 4GB,intel_acm_g11,intel_acm_a310_4gb,intel_acm_g11,4.0,64,124.0,2000.0,2000.0,75.0,Xe-HPG,Intel,GDDR6,3269.0
+CAND_GPU_123,BM_GPU_112,ASRock,Intel Arc A580 Challenger D 8GB OC,intel_acm_g10,intel_acm_a580_8gb,intel_acm_g10,8.0,256,512.0,2000.0,2000.0,185.0,Xe-HPG,Intel,GDDR6,10963.0
+CAND_GPU_126,BM_GPU_113,ASRock,Intel Arc B580 Steel Legend 12GB OC,intel_bmg_g21,intel_bmg_b580_12gb,intel_bmg_g21,12.0,192,456.0,2800.0,2800.0,200.0,Xe2-HPG,Intel,GDDR6,14703.0
+gpu-rog-astral-5080-oc,BM_GPU_114,ASUS,ROG Astral RTX 5080 OC,nvidia_blackwell_gb203,nvidia_blackwell_5080_16gb,nvidia_blackwell_gb203,16.0,256,960.0,2295.0,2760.0,360.0,Blackwell,NVIDIA,GDDR7,32148.0
+gpu-nvidia-asus-prime-rtx5070-o12g,BM_GPU_115,ASUS,Prime GeForce RTX 5070 12GB GDDR7 OC Edition (SFF-Ready),nvidia_blackwell_gb205,nvidia_blackwell_5070_12gb,nvidia_blackwell_gb205,12.0,192,672.0,2325.0,2557.0,250.0,Blackwell,NVIDIA,GDDR7,21877.0
+CAND_GPU_094,BM_GPU_116,Gigabyte,GeForce RTX 4080 SUPER GAMING OC 16G,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16.0,256,736.3,2295.0,2595.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,28049.0
+CAND_GPU_097,BM_GPU_117,Sapphire,Radeon RX 6600 PULSE 8GB,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8.0,128,224.0,2044.0,2491.0,140.0,RDNA 2,AMD,GDDR6,7979.0
+CAND_GPU_102,BM_GPU_118,Sapphire,Radeon RX 7900 XT PULSE 20GB,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20.0,320,800.0,2075.0,2450.0,315.0,RDNA 3,AMD,GDDR6,25849.0
+CAND_GPU_059,BM_GPU_119,AMD,Radeon RX 6600 8GB,amd_rdna2_navi23,amd_rdna2_6600_8gb,amd_rdna2_navi23,8.0,128,224.0,1626.0,2491.0,132.0,RDNA 2,AMD,GDDR6,8263.0
+CAND_GPU_065,BM_GPU_120,AMD,Radeon RX 7900 XT 20GB,amd_rdna3_navi31,amd_rdna3_7900xt_20gb,amd_rdna3_navi31,20.0,320,800.0,1500.0,2400.0,315.0,RDNA 3,AMD,GDDR6,26046.0
+CAND_GPU_135,BM_GPU_121,NVIDIA,GeForce RTX 3070 Founders Edition 8GB,nvidia_ampere_ga104,nvidia_ampere_3070_8gb,nvidia_ampere_ga104,8.0,256,448.0,1500.0,1725.0,220.0,Ampere,NVIDIA,GDDR6,13854.0
+CAND_GPU_136,BM_GPU_122,NVIDIA,GeForce RTX 4070 Founders Edition 12GB,nvidia_ada_ad104,nvidia_ada_4070_12gb,nvidia_ada_ad104,12.0,192,504.2,1920.0,2475.0,200.0,Ada Lovelace,NVIDIA,GDDR6X,17557.0
+CAND_GPU_137,BM_GPU_123,NVIDIA,GeForce RTX 4070 SUPER Founders Edition 12GB,nvidia_ada_ad104,nvidia_ada_4070s_12gb,nvidia_ada_ad104,12.0,192,504.2,1980.0,2475.0,220.0,Ada Lovelace,NVIDIA,GDDR6X,20671.0
+CAND_GPU_139,BM_GPU_124,NVIDIA,GeForce RTX 4080 SUPER Founders Edition 16GB,nvidia_ada_ad103,nvidia_ada_4080s_16gb,nvidia_ada_ad103,16.0,256,736.3,2295.0,2550.0,320.0,Ada Lovelace,NVIDIA,GDDR6X,27920.0
+CAND_GPU_140,BM_GPU_125,AMD,Radeon RX 7600 XT 16GB Reference,amd_rdna3_navi33,amd_rdna3_7600xt_16gb,amd_rdna3_navi33,16.0,128,288.0,1980.0,2755.0,190.0,RDNA 3,AMD,GDDR6,11206.0
+CAND_GPU_141,BM_GPU_126,AMD,Radeon RX 7900 XTX 24GB Reference,amd_rdna3_navi31,amd_rdna3_7900xtx_24gb,amd_rdna3_navi31,24.0,384,960.0,1855.0,2498.0,355.0,RDNA 3,AMD,GDDR6,28910.0
+CAND_GPU_039,BM_GPU_127,NVIDIA,NVIDIA RTX 6000 Ada Generation 48GB,nvidia_ada_ad102,nvidia_ada_rtx6000_48gb,nvidia_ada_ad102,48.0,384,960.0,915.0,2505.0,300.0,Ada Lovelace,NVIDIA,GDDR6,30158.0
+EXP_GPU_001,BM_GPU_128,NVIDIA,GeForce GTX 980 Ti 6GB,nvidia_maxwell_gm200,nvidia_maxwell_980ti_6gb,nvidia_maxwell_gm200,6.0,384,336.5,1000.0,1076.0,250.0,Maxwell,NVIDIA,GDDR5,5652.0
+EXP_GPU_002,BM_GPU_129,NVIDIA,GeForce GTX 980 4GB,nvidia_maxwell_gm204,nvidia_maxwell_980_4gb,nvidia_maxwell_gm204,4.0,256,224.0,1126.0,1216.0,165.0,Maxwell,NVIDIA,GDDR5,4069.0
+EXP_GPU_003,BM_GPU_130,NVIDIA,GeForce GTX 970 4GB,nvidia_maxwell_gm204,nvidia_maxwell_970_4gb,nvidia_maxwell_gm204,4.0,256,224.0,1050.0,1178.0,148.0,Maxwell,NVIDIA,GDDR5,3441.0
+EXP_GPU_004,BM_GPU_131,NVIDIA,GeForce GTX 950 2GB,nvidia_maxwell_gm206,nvidia_maxwell_950_2gb,nvidia_maxwell_gm206,2.0,128,105.7,1024.0,1188.0,90.0,Maxwell,NVIDIA,GDDR5,1840.0
+EXP_GPU_005,BM_GPU_132,NVIDIA,GeForce GTX 1070 8GB,nvidia_pascal_gp104,nvidia_pascal_1070_8gb,nvidia_pascal_gp104,8.0,256,256.0,1506.0,1683.0,150.0,Pascal,NVIDIA,GDDR5,5814.0
+EXP_GPU_006,BM_GPU_133,MSI,GeForce GTX 1050 Ti 4GB,nvidia_pascal_gp107,nvidia_pascal_1050ti_4gb,nvidia_pascal_gp107,4.0,128,112.1,1290.0,1392.0,75.0,Pascal,NVIDIA,GDDR5,2277.0
+EXP_GPU_007,BM_GPU_134,NVIDIA,GeForce GTX 1080 Founders Edition 8GB,nvidia_pascal_gp104,nvidia_pascal_1080_8gb,nvidia_pascal_gp104,8.0,256,320.3,1607.0,1733.0,180.0,Pascal,NVIDIA,GDDR5X,7223.0
+EXP_GPU_008,BM_GPU_135,MSI,GeForce GTX 1080 GAMING X 8G,nvidia_pascal_gp104,nvidia_pascal_1080_8gb,nvidia_pascal_gp104,8.0,256,320.3,1683.0,1822.0,180.0,Pascal,NVIDIA,GDDR5X,7494.0
+EXP_GPU_009,BM_GPU_136,NVIDIA,TITAN X (Pascal) 12GB,nvidia_pascal_gp102,nvidia_pascal_titanx_12gb,nvidia_pascal_gp102,12.0,384,480.4,1417.0,1531.0,250.0,Pascal,NVIDIA,GDDR5X,9277.0
+EXP_GPU_010,BM_GPU_137,GIGABYTE,AORUS GeForce GTX 1080 Ti 11G,nvidia_pascal_gp102,nvidia_pascal_1080ti_11gb,nvidia_pascal_gp102,11.0,352,484.4,1569.0,1683.0,250.0,Pascal,NVIDIA,GDDR5X,10298.0
+EXP_GPU_011,BM_GPU_138,AMD,Radeon RX 580 8GB,amd_polaris_p20,amd_polaris_580_8gb,amd_polaris_p20,8.0,256,256.0,1257.0,1340.0,185.0,Polaris,AMD,GDDR5,4416.0
+EXP_GPU_012,BM_GPU_139,AMD,Radeon RX 480 8GB,amd_polaris_p10,amd_polaris_480_8gb,amd_polaris_p10,8.0,256,256.0,1120.0,1266.0,150.0,Polaris,AMD,GDDR5,4080.0
+EXP_GPU_013,BM_GPU_140,AMD,Radeon RX 460 2GB,amd_polaris_p21,amd_polaris_460_2gb,amd_polaris_p21,2.0,128,112.0,1090.0,1200.0,75.0,Polaris,AMD,GDDR5,1796.0
+EXP_GPU_014,BM_GPU_141,AMD,Radeon RX 550 2GB,amd_polaris_p12,amd_polaris_550_2gb,amd_polaris_p12,2.0,128,112.0,1100.0,1183.0,50.0,Polaris,AMD,GDDR5,1115.0
+EXP_GPU_015,BM_GPU_142,AMD,Radeon RX 5700 XT 8GB,amd_rdna1_navi10,amd_rdna1_5700xt_8gb,amd_rdna1_navi10,8.0,256,448.0,1605.0,1905.0,225.0,RDNA 1,AMD,GDDR6,9270.0
+EXP_GPU_016,BM_GPU_143,AMD,Radeon RX 5700 8GB,amd_rdna1_navi10,amd_rdna1_5700_8gb,amd_rdna1_navi10,8.0,256,448.0,1465.0,1725.0,180.0,RDNA 1,AMD,GDDR6,8297.0
+EXP_GPU_017,BM_GPU_144,AMD,Radeon RX 5600 XT 6GB,amd_rdna1_navi10,amd_rdna1_5600xt_6gb,amd_rdna1_navi10,6.0,192,288.0,1130.0,1560.0,150.0,RDNA 1,AMD,GDDR6,7356.0
+EXP_GPU_018,BM_GPU_145,AMD,Radeon RX 5500 XT 4GB,amd_rdna1_navi14,amd_rdna1_5500xt_4gb,amd_rdna1_navi14,4.0,128,224.0,1607.0,1845.0,130.0,RDNA 1,AMD,GDDR6,5016.0
+EXP_GPU_019,BM_GPU_146,NVIDIA,GeForce RTX 5090 Founders Edition 32GB,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2407.0,575.0,Blackwell,NVIDIA,GDDR7,48663.0
+EXP_GPU_020,BM_GPU_147,ZOTAC,GAMING GeForce RTX 5090 Solid 32GB,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2407.0,575.0,Blackwell,NVIDIA,GDDR7,49144.0
+EXP_GPU_021,BM_GPU_148,ASUS,ProArt GeForce RTX 5090 OC Edition 32GB,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2482.0,575.0,Blackwell,NVIDIA,GDDR7,45432.0
+EXP_GPU_022,BM_GPU_149,MSI,GeForce RTX 5090 32G SUPRIM LIQUID SOC,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2512.0,575.0,Blackwell,NVIDIA,GDDR7,49261.0
+EXP_GPU_023,BM_GPU_150,ASUS,ROG Matrix Platinum GeForce RTX 5090 32GB,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2730.0,600.0,Blackwell,NVIDIA,GDDR7,50323.0
+EXP_GPU_024,BM_GPU_151,MSI,GeForce RTX 5090 LIGHTNING Z 32GB,nvidia_blackwell_gb202,nvidia_blackwell_5090_32gb,nvidia_blackwell_gb202,32.0,512,1792.0,2017.0,2730.0,800.0,Blackwell,NVIDIA,GDDR7,51736.0
+EXP_GPU_025,BM_GPU_152,GIGABYTE,Radeon RX 9070 XT GAMING OC 16G,amd_rdna4_navi48,amd_rdna4_9070xt_16gb,amd_rdna4_navi48,16.0,256,640.0,2520.0,3060.0,330.0,RDNA 4,AMD,GDDR6,30530.0
+EXP_GPU_026,BM_GPU_153,SAPPHIRE,PURE AMD Radeon RX 9070 XT OC 16GB,amd_rdna4_navi48,amd_rdna4_9070xt_16gb,amd_rdna4_navi48,16.0,256,640.0,2460.0,3010.0,317.0,RDNA 4,AMD,GDDR6,29512.0
+EXP_GPU_027,BM_GPU_154,SAPPHIRE,NITRO+ AMD Radeon RX 9070 XT PhantomLink 16GB,amd_rdna4_navi48,amd_rdna4_9070xt_16gb,amd_rdna4_navi48,16.0,256,640.0,2520.0,3060.0,330.0,RDNA 4,AMD,GDDR6,29179.0
+EXP_GPU_028,BM_GPU_155,ACER,Nitro Radeon RX 9070 OC 16GB,amd_rdna4_navi48,amd_rdna4_9070_16gb,amd_rdna4_navi48,16.0,256,640.0,2210.0,2700.0,220.0,RDNA 4,AMD,GDDR6,26954.0
+EXP_GPU_029,BM_GPU_156,GIGABYTE,Radeon RX 9060 XT GAMING OC 16G,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2780.0,3320.0,182.0,RDNA 4,AMD,GDDR6,16693.0
+EXP_GPU_030,BM_GPU_157,ASRock,Radeon RX 9060 XT Challenger 16GB OC,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2700.0,3290.0,160.0,RDNA 4,AMD,GDDR6,16162.0
+EXP_GPU_031,BM_GPU_158,PowerColor,Reaper AMD Radeon RX 9060 XT 16GB,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2620.0,3230.0,160.0,RDNA 4,AMD,GDDR6,15847.0
+EXP_GPU_032,BM_GPU_159,SAPPHIRE,PULSE AMD Radeon RX 9060 XT 16GB,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2700.0,3290.0,170.0,RDNA 4,AMD,GDDR6,16432.0
+EXP_GPU_033,BM_GPU_160,ASUS,TUF Gaming Radeon RX 9060 XT 16GB OC,amd_rdna4_navi44,amd_rdna4_9060xt_16gb,amd_rdna4_navi44,16.0,128,320.0,2780.0,3320.0,182.0,RDNA 4,AMD,GDDR6,16328.0

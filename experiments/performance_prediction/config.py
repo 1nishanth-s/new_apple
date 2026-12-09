@@ -22,6 +22,7 @@ ARCHIVED_BENCHMARKS_CSV = PROJECT_ROOT / "archive" / "catalog_excluded" / "bench
 # Canonical ML specification & expansion datasets (READ-ONLY)
 GPU_SPECIFICATIONS_CSV = PROJECT_ROOT / "data" / "ml" / "gpu_specifications_v1.csv"
 CPU_EXPANSION_CSV = PROJECT_ROOT / "data" / "ml" / "cpu_benchmark_expansion_v1.csv"
+GPU_EXPANSION_CSV = PROJECT_ROOT / "data" / "ml" / "gpu_benchmark_expansion_v1.csv"
 
 # Derived ML dataset output paths
 DATA_DIR = CURRENT_DIR / "data"

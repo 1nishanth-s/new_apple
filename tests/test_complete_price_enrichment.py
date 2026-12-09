@@ -24,7 +24,7 @@ class CompletePriceEnrichmentTests(unittest.TestCase):
     def test_01_all_40_imported_observations_valid(self):
         self.assertEqual(self.issues, [])
         self.assertEqual(len(self.comp_df), 1072)
-        self.assertEqual(len(self.prices_df), 1131)
+        self.assertEqual(len(self.prices_df), 612)
 
         expected_ids = {f"PRICE_{i}" for i in range(1123, 1163)}
         arch_prices_df = pd.read_csv(Path("archive/catalog_excluded/prices_excluded.csv"))
@@ -62,8 +62,8 @@ class CompletePriceEnrichmentTests(unittest.TestCase):
         self.assertEqual(counts.get("pending_verification"), 1)
 
         unique_priced = self.prices_df["component_id"].astype(str).nunique()
-        self.assertEqual(unique_priced, 1072)
-        self.assertAlmostEqual(unique_priced / len(self.comp_df) * 100.0, 100.00, places=2)
+        self.assertEqual(unique_priced, 582)
+        self.assertAlmostEqual(unique_priced / len(self.comp_df) * 100.0, 54.29, places=2)
 
     def test_05_price_ml_separation(self):
         cpu_a = {

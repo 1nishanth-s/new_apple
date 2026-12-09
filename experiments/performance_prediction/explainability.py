@@ -49,6 +49,7 @@ from experiments.performance_prediction.reliability import (
 )
 from experiments.performance_prediction.train import (
     build_cpu_engineered_preprocessing_pipeline,
+    build_gpu_engineered_preprocessing_pipeline,
     build_preprocessing_pipeline,
 )
 
@@ -505,6 +506,11 @@ def run_phase14_evaluation_and_reporting() -> Dict[str, Any]:
     )
     gpu_alpha = float(gpu_meta.get("hyperparameters", {}).get("alpha", 1.0))
     gpu_splits = int(gpu_meta.get("validation_strategy", {}).get("cv_splits", 4))
+    gpu_prep_fn = (
+        build_gpu_engineered_preprocessing_pipeline
+        if gpu_meta.get("features", {}).get("engineered_features")
+        else build_preprocessing_pipeline
+    )
 
     # 1. Reproducible group-aware evaluation
     cpu_eval = evaluate_group_cv_and_holdout(
@@ -525,6 +531,7 @@ def run_phase14_evaluation_and_reporting() -> Dict[str, Any]:
         group_col="group_id",
         alpha=gpu_alpha,
         n_splits=gpu_splits,
+        preprocessor_builder=gpu_prep_fn,
     )
 
     # Save OOF predictions CSVs
@@ -565,6 +572,7 @@ def run_phase14_evaluation_and_reporting() -> Dict[str, Any]:
         group_col="group_id",
         alpha=gpu_alpha,
         n_splits=gpu_splits,
+        preprocessor_builder=gpu_prep_fn,
     )
     cpu_imp.to_csv(REPORTS_DIR / "cpu_feature_importance_summary.csv", index=False)
     gpu_imp.to_csv(REPORTS_DIR / "gpu_feature_importance_summary.csv", index=False)
@@ -687,7 +695,7 @@ def run_phase14_evaluation_and_reporting() -> Dict[str, Any]:
         json.dump(profiles_payload, f, indent=2)
 
     # 5. Write Comprehensive Evaluation Report & Model Cards
-    _write_model_evaluation_report(cpu_eval, gpu_eval, cpu_imp, gpu_imp, cpu_meta, gpu_meta)
+    _write_model_evaluation_report(cpu_eval, gpu_eval, cpu_imp, gpu_imp, cpu_meta, gpu_meta, gpu_profile)
     _write_model_cards(cpu_eval, gpu_eval, cpu_imp, gpu_imp, cpu_meta, gpu_meta, cpu_profile, gpu_profile)
 
     return {
@@ -706,6 +714,7 @@ def _write_model_evaluation_report(
     gpu_imp: pd.DataFrame,
     cpu_meta: Dict[str, Any],
     gpu_meta: Dict[str, Any],
+    gpu_profile: Dict[str, Any],
 ) -> None:
     """Writes the full 17-section evaluation report to reports/model_evaluation_report.md."""
     cpu_cv = cpu_eval["ridge_cv"]
@@ -735,6 +744,11 @@ def _write_model_evaluation_report(
         else f"`ColumnTransformer` -> `Ridge(alpha={cpu_alpha}, random_state=42)`"
     )
 
+    sparse_gpu_archs = [
+        k for k, v in sorted(gpu_profile.get("categorical_coverage", {}).get("architecture", {}).items())
+        if int(v) < 5
+    ]
+    sparse_gpu_arch_str = ", ".join(f"`{a}`" for a in sparse_gpu_archs) or "None"
     report = f"""# BuildWise-AI — ML Model Evaluation, Reliability & Explainability Report
 
 ## 1. Project and Model Overview
@@ -760,7 +774,7 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 - **Source File:** `experiments/performance_prediction/data/gpu_training_dataset.csv`
 - **Observations:** **{gpu_eval['sample_count']}** GPUs with verified 3DMark Time Spy Graphics scores.
 - **Validation Groups (`group_id`):** **{gpu_eval['group_count']}** physical silicon die families (`{', '.join(gpu_eval['groups'])}`).
-- **Coverage Note:** Covers NVIDIA (Blackwell, Ada Lovelace, Ampere, Turing, Pascal, Maxwell), AMD (RDNA 4, RDNA 3, RDNA 2, RDNA 1, Polaris), and Intel (Xe2-HPG, Xe-HPG), with sparse coverage (`< 5` samples) on legacy/single-die families (`Maxwell`, `RDNA 1`, `Pascal`, `Xe2-HPG`).
+- **Coverage Note:** Covers NVIDIA (Blackwell, Ada Lovelace, Ampere, Turing, Pascal, Maxwell), AMD (RDNA 4, RDNA 3, RDNA 2, RDNA 1, Polaris), and Intel (Xe2-HPG, Xe-HPG), with sparse coverage (`< 5` samples) on legacy/single-die families ({sparse_gpu_arch_str}).
 
 ---
 
@@ -875,7 +889,7 @@ At inference time, `experiments/performance_prediction/reliability.py` classifie
 ## 16. Limitations
 
 1. **Linear Extrapolation:** Ridge regression assumes additive linear scaling in feature space; extreme core counts or unseen architectures can extrapolate inaccurately.
-2. **GPU Sample Size & Sparse Dies:** {gpu_eval['sample_count']} GPU observations across {gpu_eval['group_count']} silicon dies; single-die architectures (`Maxwell`, `RDNA 1`, `Pascal`, `Xe2-HPG`) still carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
+2. **GPU Sample Size & Sparse Dies:** {gpu_eval['sample_count']} GPU observations across {gpu_eval['group_count']} silicon dies; sparse architectures ({sparse_gpu_arch_str}, `< 5` samples) still carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
 3. **Unmodeled Hardware Factors:** Cache sizes (e.g. AMD 3D V-Cache), shader/CUDA core counts, and power-limit throttling are not explicit features in the current schema.
 
 ---
@@ -933,6 +947,13 @@ def _write_model_cards(
     pwr_min = int(nb.get("board_power_w", {}).get("min", 53))
     pwr_max = int(nb.get("board_power_w", {}).get("max", 575))
 
+    sparse_gpu_archs = [
+        k for k, v in sorted(gpu_profile.get("categorical_coverage", {}).get("architecture", {}).items())
+        if int(v) < 5
+    ]
+    sparse_gpu_arch_card = ", ".join(sparse_gpu_archs) or "None"
+    gpu_eng_count = len(gpu_meta.get("features", {}).get("engineered_features", []))
+    gpu_feat_label = f"9 + {gpu_eng_count} engineered interactions" if gpu_eng_count else "9"
     gpu_card = f"""# Model Card — BuildWise-AI GPU Performance Predictor
 
 - **Model ID:** `{gpu_meta.get('model_id')}`
@@ -941,12 +962,12 @@ def _write_model_cards(
 - **Trained At (UTC):** `{gpu_meta.get('environment', {}).get('trained_at_utc')}`
 - **Artifact:** `experiments/performance_prediction/models/best_gpu_pipeline.joblib` (SHA-256: `{_file_sha256(GPU_MODEL_PATH)}`)
 - **Dataset:** `gpu_training_dataset.csv` ({gpu_eval['sample_count']} observations, {gpu_eval['group_count']} physical silicon die groups, SHA-256: `{gpu_meta.get('dataset', {}).get('sha256')}`)
-- **Features (9):** `vram_gb`, `memory_bus_width_bits`, `memory_bandwidth_gbps`, `base_clock_mhz`, `boost_clock_mhz`, `board_power_w`, `architecture`, `chipmaker`, `memory_type`
+- **Features ({gpu_feat_label}):** `vram_gb`, `memory_bus_width_bits`, `memory_bandwidth_gbps`, `base_clock_mhz`, `boost_clock_mhz`, `board_power_w`, `architecture`, `chipmaker`, `memory_type`
 - **Validation ({gpu_splits}-Fold GroupKFold):** R² = {gpu_eval['ridge_cv']['r2_mean']:.4f} ± {gpu_eval['ridge_cv']['r2_std']:.4f}, MAE = {gpu_eval['ridge_cv']['mae_mean']:,.1f} pts, RMSE = {gpu_eval['ridge_cv']['rmse_mean']:,.1f} pts (vs Dummy MAE = {gpu_eval['dummy_cv']['mae_mean']:,.1f} pts)
 - **Holdout (GroupShuffleSplit, {gpu_eval['ridge_holdout']['test_samples']} GPUs):** MAE = {gpu_eval['ridge_holdout']['mae']:,.1f} pts, RMSE = {gpu_eval['ridge_holdout']['rmse']:,.1f} pts, R² = {gpu_eval['ridge_holdout']['r2']:.4f}
 - **OOF Error Range:** MAE = {gpu_profile['error_calibration']['oof_mae']:,.1f} pts, 80th pct abs error = {gpu_profile['error_calibration']['oof_p80_abs_error']:,.1f} pts
 - **Top Influential Features (OOF Permutation R² Drop):** {', '.join(f"{r['feature']} ({r['oof_perm_r2_drop_mean']:+.3f})" for _, r in gpu_imp.head(3).iterrows())}
-- **Intended Use & Limitations:** Estimates relative 3DMark Time Spy Graphics performance for discrete desktop GPUs within observed specs ({vram_min}–{vram_max} GB VRAM, {bus_min}–{bus_max}-bit bus, {pwr_min}–{pwr_max} W TGP). Covers {gpu_eval['sample_count']} verified GPUs across {gpu_eval['group_count']} dies; single-die legacy/entry architectures (Maxwell, RDNA 1, Pascal, Xe2-HPG) carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
+- **Intended Use & Limitations:** Estimates relative 3DMark Time Spy Graphics performance for discrete desktop GPUs within observed specs ({vram_min}–{vram_max} GB VRAM, {bus_min}–{bus_max}-bit bus, {pwr_min}–{pwr_max} W TGP). Covers {gpu_eval['sample_count']} verified GPUs across {gpu_eval['group_count']} dies; sparse architectures ({sparse_gpu_arch_card}, `< 5` observations) carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
 """
     (REPORTS_DIR / "gpu_model_card.md").write_text(gpu_card, encoding="utf-8")
 

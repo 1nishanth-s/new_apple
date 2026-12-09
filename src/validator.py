@@ -134,6 +134,7 @@ def validate_prices(frame: pd.DataFrame, components: pd.DataFrame) -> list[str]:
     issues.extend(_duplicate_values(frame, "price_id", "Prices"))
     observations: set[tuple[str, str, str, str]] = set()
     known_component_ids = set(components.get("component_id", pd.Series(dtype=str)).astype(str).str.strip())
+    comp_lookup = _build_component_lookup(components)
     for index, row in frame.iterrows():
         row_label = f"Prices row {index + 2}"
         price_type = str(row.get("price_type", "")).strip().casefold()
@@ -203,6 +204,121 @@ def validate_prices(frame: pd.DataFrame, components: pd.DataFrame) -> list[str]:
         if is_estimate and availability != "unknown":
             issues.append(
                 f"{row_label}: planning estimate availability must be unknown"
+            )
+        if not is_estimate and component_id in known_component_ids:
+            issues.extend(
+                _validate_price_spec_consistency(
+                    row_label=row_label,
+                    url=url,
+                    provenance=provenance,
+                    raw_price=raw_price,
+                    comp_row=comp_lookup.get(component_id),
+                )
+            )
+    return issues
+
+
+def _build_component_lookup(components: pd.DataFrame) -> dict[str, dict[str, Any]]:
+    lookup: dict[str, dict[str, Any]] = {}
+    if "component_id" not in components.columns:
+        return lookup
+    for _, row in components.iterrows():
+        cid = str(row.get("component_id", "")).strip()
+        if not cid:
+            continue
+        raw_specs = str(row.get("specs_json", "")).strip()
+        try:
+            specs = json.loads(raw_specs) if raw_specs else {}
+            if not isinstance(specs, dict):
+                specs = {}
+        except (json.JSONDecodeError, TypeError):
+            specs = {}
+        lookup[cid] = {
+            "category": _normalize_category(str(row.get("category", "")).strip()).casefold(),
+            "model": str(row.get("model", "")).strip(),
+            "specs": specs,
+        }
+    return lookup
+
+
+def _validate_price_spec_consistency(
+    row_label: str,
+    url: str,
+    provenance: str,
+    raw_price: str,
+    comp_row: dict[str, Any] | None,
+) -> list[str]:
+    """Generic sanity checks catching synthetic batch tags, URL-spec mismatches, and implausible outliers."""
+    issues: list[str] = []
+    if "(SKU:" in provenance and "/products/" in url:
+        issues.append(
+            f"{row_label}: synthetic truncated '(SKU:' provenance paired with templated '/products/' URL requires verification"
+        )
+    if not comp_row:
+        return issues
+
+    try:
+        price = float(raw_price)
+    except ValueError:
+        return issues
+    if not math.isfinite(price) or price <= 0:
+        return issues
+
+    cat = comp_row["category"]
+    model = comp_row["model"]
+    specs = comp_row["specs"]
+    url_l = url.casefold()
+
+    if cat == "gpu":
+        chip = str(specs.get("chipset", "")).casefold()
+        vram = float(specs.get("vram_gb", 0) or 0)
+        tdp = float(specs.get("tgp_w", specs.get("board_power_w", 0)) or 0)
+        chip_nums = re.findall(r"\b(?:rtx|gtx|rx|arc)\s*([a-z]?\d{3,4})", chip)
+        url_nums = re.findall(r"(?:rtx|gtx|rx|arc)[-_]?([a-z]?\d{3,4})", url_l)
+        if chip_nums and url_nums and chip_nums[0] not in url_nums:
+            issues.append(
+                f"{row_label}: listing URL chipset {url_nums} mismatches catalog GPU chipset '{chip}'"
+            )
+        if (vram >= 12 or tdp >= 220) and price < 12000:
+            issues.append(
+                f"{row_label}: implausibly low price Rs.{int(round(price))} for high-tier GPU ({vram:g}GB, {tdp:g}W)"
+            )
+        elif price < 3000:
+            issues.append(
+                f"{row_label}: implausibly low GPU price Rs.{int(round(price))}"
+            )
+    elif cat == "cpu":
+        cores = float(specs.get("cores", 0) or 0)
+        is_hedt = any(tok in model.casefold() for tok in ("threadripper", "xeon", "epyc"))
+        if cores >= 10 and price < 7000:
+            issues.append(
+                f"{row_label}: implausibly low price Rs.{int(round(price))} for {int(cores)}-core CPU"
+            )
+        elif not is_hedt and price >= 90000 and "9950x3d2" not in model.casefold():
+            issues.append(
+                f"{row_label}: implausibly high price Rs.{int(round(price))} for non-HEDT desktop CPU '{model}'"
+            )
+    elif cat == "ram":
+        ram_type = str(specs.get("ram_type", "")).casefold()
+        if ram_type and ("ddr4" in url_l or "ddr5" in url_l) and ram_type not in url_l:
+            issues.append(
+                f"{row_label}: listing URL DDR generation mismatches catalog RAM type '{ram_type.upper()}'"
+            )
+    elif cat == "storage":
+        cap_gb = float(specs.get("capacity_gb", 0) or 0)
+        url_tb = re.findall(r"[-/](\d+)tb(?:[-/]|$)", url_l)
+        if cap_gb >= 1000 and url_tb:
+            expected_tb = cap_gb / 1000.0
+            url_tb_val = float(url_tb[0])
+            if abs(expected_tb - url_tb_val) / max(expected_tb, 1.0) > 0.15:
+                issues.append(
+                    f"{row_label}: listing URL capacity {url_tb[0]}TB mismatches catalog storage {int(cap_gb)}GB"
+                )
+    elif cat == "psu":
+        wattage = float(specs.get("wattage_w", specs.get("wattage", 0)) or 0)
+        if wattage >= 850 and price < 4000:
+            issues.append(
+                f"{row_label}: implausibly low price Rs.{int(round(price))} for {int(wattage)}W PSU"
             )
     return issues
 

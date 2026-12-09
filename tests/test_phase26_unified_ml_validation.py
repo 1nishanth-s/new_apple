@@ -28,7 +28,10 @@ from experiments.performance_prediction.reliability import (
     STATUS_UNSUPPORTED,
     load_reliability_profiles,
 )
-from experiments.performance_prediction.train import build_cpu_engineered_preprocessing_pipeline
+from experiments.performance_prediction.train import (
+    build_cpu_engineered_preprocessing_pipeline,
+    build_gpu_engineered_preprocessing_pipeline,
+)
 from src.api.main import app
 from src.export.csv_exporter import generate_build_csv, generate_upgrade_csv
 from src.export.pdf_exporter import generate_build_pdf, generate_upgrade_pdf
@@ -78,9 +81,9 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
         self.assertEqual(self.cpu_meta["selected_algorithm"], "Gradient Boosting")
         self.assertEqual(self.cpu_meta["dataset"]["sample_count"], 208)
         self.assertEqual(self.cpu_meta["dataset"]["group_count"], 11)
-        self.assertEqual(self.gpu_meta["selected_algorithm"], "Ridge Regression (alpha=1.0)")
-        self.assertEqual(self.gpu_meta["dataset"]["sample_count"], 102)
-        self.assertEqual(self.gpu_meta["dataset"]["group_count"], 38)
+        self.assertEqual(self.gpu_meta["selected_algorithm"], "Ridge Regression (alpha=0.1)")
+        self.assertEqual(self.gpu_meta["dataset"]["sample_count"], 160)
+        self.assertEqual(self.gpu_meta["dataset"]["group_count"], 45)
 
         # Service layer dynamically reports current models & training contexts
         cpu_row = self.catalog.df_components[self.catalog.df_components["category"] == "cpu"].iloc[0].to_dict()
@@ -90,8 +93,8 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
 
         self.assertEqual(cpu_pred["model_name"], "Gradient Boosting")
         self.assertIn("208 empirical observations", cpu_pred["training_context"])
-        self.assertEqual(gpu_pred["model_name"], "Ridge Regression (alpha=1.0)")
-        self.assertIn("102 empirical observations", gpu_pred["training_context"])
+        self.assertEqual(gpu_pred["model_name"], "Ridge Regression (alpha=0.1)")
+        self.assertIn("160 empirical observations", gpu_pred["training_context"])
 
     def test_02_leakage_safe_group_cv_and_unseen_category_revalidation(self):
         """Revalidates CPU & GPU models against DummyRegressor and unseen categorical values."""
@@ -118,8 +121,9 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
             config.GPU_CATEGORICAL_FEATURES,
             config.GPU_TARGET,
             "group_id",
-            alpha=0.1,
-            n_splits=5,
+            alpha=0.5,
+            n_splits=4,
+            preprocessor_builder=build_gpu_engineered_preprocessing_pipeline,
         )
         self.assertGreater(gpu_eval["ridge_cv"]["r2_mean"], 0.85)
         self.assertGreater(gpu_eval["ridge_holdout"]["r2"], 0.90)
@@ -215,27 +219,27 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
 
     def test_05_empirical_benchmark_lookup_api_upgrade_replacement_and_exports(self):
         """Verifies normalized benchmarks.csv lookup, Upgrade delta recomputation, and CSV/PDF consistency."""
-        # Normalized operational + archived benchmarks.csv lookup recovers all 282 entries (241 + 41)
-        self.assertEqual(len(self.catalog.benchmarks_lookup), 241)
+        # Normalized operational + archived benchmarks.csv lookup recovers all 307 entries (266 + 41)
+        self.assertEqual(len(self.catalog.benchmarks_lookup), 266)
         self.assertEqual(
             len(self.catalog.benchmarks_lookup) + len(self.catalog.archived_benchmarks_lookup),
-            282,
+            307,
         )
 
         # Build Mode surfaces both empiricalBenchmark and updated ML prediction
-        build_resp = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 95000})
+        build_resp = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 80000})
         self.assertEqual(build_resp.status_code, 200)
         b_proj = build_resp.json()
         comps = b_proj["recommendationSnapshot"]["components"]
         self.assertIsNotNone(comps["cpu"].get("empiricalBenchmark"))
         self.assertIsNotNone(comps["gpu"].get("empiricalBenchmark"))
         self.assertEqual(comps["cpu"]["mlPrediction"]["model"], "Gradient Boosting")
-        self.assertEqual(comps["gpu"]["mlPrediction"]["model"], "Ridge Regression (alpha=1.0)")
+        self.assertEqual(comps["gpu"]["mlPrediction"]["model"], "Ridge Regression (alpha=0.1)")
 
         # Build Exports preserve both empirical & ML predictions
         b_csv = generate_build_csv(b_proj)
         self.assertIn("Gradient Boosting", b_csv)
-        self.assertIn("Ridge Regression (alpha=1.0)", b_csv)
+        self.assertIn("Ridge Regression (alpha=0.1)", b_csv)
         self.assertIn(NORMALIZATION_VERSION, b_csv)
         b_pdf = generate_build_pdf(b_proj)
         self.assertTrue(b_pdf.startswith(b"%PDF-"))

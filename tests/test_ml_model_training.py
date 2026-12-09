@@ -48,8 +48,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 EXPECTED_PRODUCTION_HASHES = {
     "components.csv": "87fdd9dca6add9002e740c51f0828f6d28dc8c73acfc0d70b61c1e391533ece4",
-    "benchmarks.csv": "198b5384b55b91818f482c822d4ad6e6427f57d7dffd93885aa4db33c9183ce4",
-    "prices.csv": "fe5f148e4a3481ffec1eda4248db6e98140dcedef6f14fac85558c32ddb8b262",
+    "benchmarks.csv": "661ccb1f597ccde6506ac9fc7fb087eccff09e9fc5f87f2b9207b604e7569166",
+    "prices.csv": "9f7c6425f9f5de7d5ee1762776886fb057b70a5af1ad09e8e78576a9f769cdc6",
 }
 
 
@@ -64,7 +64,7 @@ class MlModelTrainingTests(unittest.TestCase):
     def test_01_training_dataset_loading(self):
         """1. Verifies that CPU and GPU training datasets load with exact sample counts."""
         self.assertEqual(len(self.cpu_df), 208, "CPU dataset must have exactly 208 empirical samples")
-        self.assertEqual(len(self.gpu_df), 102, "GPU dataset must have exactly 102 empirical samples")
+        self.assertEqual(len(self.gpu_df), 160, "GPU dataset must have 160 empirical samples")
         self.assertIn(config.CPU_TARGET, self.cpu_df.columns)
         self.assertIn(config.GPU_TARGET, self.gpu_df.columns)
 
@@ -202,8 +202,8 @@ class MlModelTrainingTests(unittest.TestCase):
         # GPU metrics checks
         self.assertGreater(gpu_meta["metrics"]["cv"]["r2_mean"], 0.80)
         self.assertLess(gpu_meta["metrics"]["cv"]["mae_mean"], 2000.0)
-        self.assertEqual(gpu_meta["dataset"]["sample_count"], 102)
-        self.assertEqual(gpu_meta["dataset"]["group_count"], 38)
+        self.assertEqual(gpu_meta["dataset"]["sample_count"], 160)
+        self.assertEqual(gpu_meta["dataset"]["group_count"], 45)
 
     def test_11_evaluation_reports_exist(self):
         """11. Confirms that markdown reports, comparison CSVs, and SVG charts exist."""

@@ -24,7 +24,10 @@ from experiments.performance_prediction.explainability import (
     evaluate_group_cv_and_holdout,
     verify_no_group_leakage,
 )
-from experiments.performance_prediction.train import build_cpu_engineered_preprocessing_pipeline
+from experiments.performance_prediction.train import (
+    build_cpu_engineered_preprocessing_pipeline,
+    build_gpu_engineered_preprocessing_pipeline,
+)
 from experiments.performance_prediction.inference import load_cpu_model, load_gpu_model
 from experiments.performance_prediction.reliability import (
     STATUS_LIMITED_EVIDENCE,
@@ -78,10 +81,11 @@ class Phase14MLEvaluationAndExplainabilityTests(unittest.TestCase):
             target_col=config.GPU_TARGET,
             group_col="group_id",
             alpha=0.1,
-            n_splits=5,
+            n_splits=4,
+            preprocessor_builder=build_gpu_engineered_preprocessing_pipeline,
         )
-        self.assertEqual(res["sample_count"], 102)
-        self.assertEqual(res["group_count"], 38)
+        self.assertEqual(res["sample_count"], 160)
+        self.assertEqual(res["group_count"], 45)
         self.assertGreater(res["ridge_cv"]["r2_mean"], 0.85)
         self.assertLess(res["ridge_cv"]["mae_mean"], res["dummy_cv"]["mae_mean"])
         self.assertLess(res["ridge_holdout"]["mae"], res["dummy_holdout"]["mae"])
@@ -125,8 +129,9 @@ class Phase14MLEvaluationAndExplainabilityTests(unittest.TestCase):
             target_col=config.GPU_TARGET,
             group_col="group_id",
             alpha=0.1,
-            n_splits=5,
+            n_splits=4,
             n_repeats=3,
+            preprocessor_builder=build_gpu_engineered_preprocessing_pipeline,
         )
         self.assertEqual(len(gpu_imp), len(config.GPU_PREDICTIVE_FEATURES))
         self.assertIn("memory_bandwidth_gbps", gpu_imp["feature"].tolist())
@@ -212,18 +217,21 @@ class Phase14ReliabilityAndIntegrationTests(unittest.TestCase):
         self.assertEqual(rel["reliability_status"], STATUS_LIMITED_EVIDENCE)
         self.assertTrue(any("base_clock_ghz" in w for w in rel["coverage_warnings"]))
 
-        gpu_intel_sparse = {
-            "vram_gb": 12.0,
-            "memory_bus_width_bits": 192,
-            "memory_bandwidth_gbps": 456.0,
-            "base_clock_mhz": 2000,
-            "boost_clock_mhz": 2670,
-            "board_power_w": 190,
-            "architecture": "Xe2-HPG",
-            "chipmaker": "Intel",
-            "memory_type": "GDDR6",
+        # All 13 real GPU architectures now have >= 5 observations; test synthetic sparse-category profile logic directly
+        sparse_profile = json.loads(json.dumps(self.profiles["gpu"]))
+        sparse_profile["categorical_coverage"]["architecture"]["Pascal"] = 4
+        gpu_pascal_sparse = {
+            "vram_gb": 8.0,
+            "memory_bus_width_bits": 256,
+            "memory_bandwidth_gbps": 256.0,
+            "base_clock_mhz": 1607,
+            "boost_clock_mhz": 1683,
+            "board_power_w": 180,
+            "architecture": "Pascal",
+            "chipmaker": "NVIDIA",
+            "memory_type": "GDDR5",
         }
-        rel_sparse = assess_prediction_reliability("gpu", gpu_intel_sparse, True, profile=self.profiles["gpu"])
+        rel_sparse = assess_prediction_reliability("gpu", gpu_pascal_sparse, True, profile=sparse_profile)
         self.assertEqual(rel_sparse["reliability_status"], STATUS_LIMITED_EVIDENCE)
         self.assertTrue(any("sparse" in w.lower() for w in rel_sparse["coverage_warnings"]))
 
@@ -324,6 +332,82 @@ class Phase14ReliabilityAndIntegrationTests(unittest.TestCase):
             ml_pred.get("reliabilityStatus"),
             {STATUS_SUPPORTED, STATUS_LIMITED_EVIDENCE, STATUS_OUTSIDE_RANGE, STATUS_UNSUPPORTED},
         )
+
+    def test_07_secondary_shoulder_thresholds_boundaries_and_tail_protection(self):
+        """Secondary low-leverage interior shoulders (>=5 tail samples) upgrade while genuine tails stay restricted."""
+        from src.recommender.catalog_data import CatalogService
+
+        # 1. Synthetic boundary verification for secondary shoulder policy
+        base_profile = {
+            "numeric_bounds": {
+                "clock": {
+                    "min": 1000.0,
+                    "p025": 1100.0,
+                    "p05": 1200.0,
+                    "p95": 2500.0,
+                    "p975": 2700.0,
+                    "max": 2800.0,
+                    "oof_perm_r2_drop_mean": 0.01,
+                    "tail_support_count": 6,
+                }
+            },
+            "categorical_coverage": {},
+        }
+        # Strictly inside (p025, p975) with low R2 drop & >=5 tail count -> SUPPORTED
+        ok_res = assess_prediction_reliability("gpu", {"clock": 2650.0}, True, profile=base_profile)
+        self.assertEqual(ok_res["reliability_status"], STATUS_SUPPORTED)
+
+        # Tied right at p975 boundary (2700 == p975) -> LIMITED EVIDENCE
+        tie_profile = json.loads(json.dumps(base_profile))
+        tie_res = assess_prediction_reliability("gpu", {"clock": 2700.0}, True, profile=tie_profile)
+        self.assertEqual(tie_res["reliability_status"], STATUS_LIMITED_EVIDENCE)
+
+        # Max endpoint (2800 == max) -> LIMITED EVIDENCE
+        max_res = assess_prediction_reliability("gpu", {"clock": 2800.0}, True, profile=tie_profile)
+        self.assertEqual(max_res["reliability_status"], STATUS_LIMITED_EVIDENCE)
+
+        # Out-of-bounds (> max) -> OUTSIDE TRAINING RANGE
+        ood_res = assess_prediction_reliability("gpu", {"clock": 2850.0}, True, profile=tie_profile)
+        self.assertEqual(ood_res["reliability_status"], STATUS_OUTSIDE_RANGE)
+
+        # Fewer than 5 tail observations (< MIN_TAIL_SUPPORT_COUNT) -> LIMITED EVIDENCE
+        thin_profile = json.loads(json.dumps(base_profile))
+        thin_profile["numeric_bounds"]["clock"]["tail_support_count"] = 4
+        thin_res = assess_prediction_reliability("gpu", {"clock": 2650.0}, True, profile=thin_profile)
+        self.assertEqual(thin_res["reliability_status"], STATUS_LIMITED_EVIDENCE)
+
+        # High-leverage primary driver (r2_drop >= 0.05) stays strictly [p05, p95] -> LIMITED EVIDENCE
+        hi_profile = json.loads(json.dumps(base_profile))
+        hi_profile["numeric_bounds"]["clock"]["oof_perm_r2_drop_mean"] = 0.05
+        hi_res = assess_prediction_reliability("gpu", {"clock": 2650.0}, True, profile=hi_profile)
+        self.assertEqual(hi_res["reliability_status"], STATUS_LIMITED_EVIDENCE)
+
+        # 2. Catalog verification across upgraded & preserved CPU/GPU components
+        cat = CatalogService.get_instance()
+        df = cat.get_active_components().set_index("component_id", drop=False)
+
+        for cid in ("gpu-intel-arc-b580-12gb", "CAND_GPU_144", "gpu-rx-9060-xt-16gb", "gpu-amd-radeon-rx-9060-xt-8gb"):
+            pred = self.service.predict_component(df.loc[cid].to_dict())
+            self.assertEqual(pred["reliability_status"], STATUS_SUPPORTED, cid)
+            self.assertEqual(pred["coverage_warnings"], [], cid)
+
+        for cid in (
+            "gpu-nvidia-asus-rog-astral-rtx5090-o32g",
+            "CAND_GPU_126",
+            "CAND_GPU_038",
+            "CAND_GPU_057",
+            "DS3_GPU_004",
+        ):
+            pred = self.service.predict_component(df.loc[cid].to_dict())
+            self.assertEqual(pred["reliability_status"], STATUS_LIMITED_EVIDENCE, cid)
+
+        for cid in ("cpu-r9-9900x", "amd-ryzen-9-9900x3d", "CAND_CPU_034"):
+            pred = self.service.predict_component(df.loc[cid].to_dict())
+            self.assertEqual(pred["reliability_status"], STATUS_SUPPORTED, cid)
+
+        for cid in ("CAND_CPU_043", "DS3_CPU_054", "CAND_CPU_063"):
+            pred = self.service.predict_component(df.loc[cid].to_dict())
+            self.assertEqual(pred["reliability_status"], STATUS_LIMITED_EVIDENCE, cid)
 
 
 if __name__ == "__main__":

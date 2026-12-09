@@ -23,6 +23,10 @@ from experiments.performance_prediction.cpu_features import (
     CPU_ENGINEERED_NUMERIC_FEATURES,
     add_cpu_engineered_columns,
 )
+from experiments.performance_prediction.gpu_features import (
+    GPU_ENGINEERED_NUMERIC_FEATURES,
+    add_gpu_engineered_columns,
+)
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import joblib
@@ -36,7 +40,6 @@ from sklearn.ensemble import (
     ExtraTreesRegressor,
     GradientBoostingRegressor,
     HistGradientBoostingRegressor,
-    RandomForestRegressor,
 )
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, Ridge
@@ -114,6 +117,24 @@ def build_cpu_engineered_preprocessing_pipeline(
     ])
 
 
+def build_gpu_engineered_preprocessing_pipeline(
+    numeric_features: List[str],
+    categorical_features: List[str],
+) -> Pipeline:
+    """
+    Constructs a leakage-safe GPU preprocessing Pipeline adding deterministic
+    physical interaction terms before ColumnTransformer scaling & encoding.
+    """
+    col_tf = build_preprocessing_pipeline(
+        numeric_features + GPU_ENGINEERED_NUMERIC_FEATURES,
+        categorical_features,
+    )
+    return Pipeline([
+        ("feat_eng", FunctionTransformer(add_gpu_engineered_columns, validate=False)),
+        ("col_tf", col_tf),
+    ])
+
+
 def get_candidate_models(device_type: str = "cpu") -> Dict[str, BaseEstimator]:
     """
     Returns candidate regression models to evaluate.
@@ -123,9 +144,6 @@ def get_candidate_models(device_type: str = "cpu") -> Dict[str, BaseEstimator]:
         "Dummy Baseline (Mean)": DummyRegressor(strategy="mean"),
         "Linear Regression": LinearRegression(),
         "Ridge Regression (alpha=1.0)": Ridge(alpha=1.0, random_state=42),
-        "Random Forest": RandomForestRegressor(
-            n_estimators=100, max_depth=10, min_samples_split=4, random_state=42
-        ),
         "Extra Trees": ExtraTreesRegressor(
             n_estimators=100, max_depth=10, min_samples_split=4, random_state=42
         ),
@@ -141,7 +159,9 @@ def get_candidate_models(device_type: str = "cpu") -> Dict[str, BaseEstimator]:
         models["Ridge Regression (alpha=10.0)"] = Ridge(alpha=10.0, random_state=42)
         models["Ridge Regression (alpha=25.0)"] = Ridge(alpha=25.0, random_state=42)
     elif device_type == "gpu":
-        # Add Ridge with alpha=0.1 for GPU
+        # Add regularized Ridge candidates (alpha=0.1, 0.25, and 0.5) for GPU
+        models["Ridge Regression (alpha=0.5)"] = Ridge(alpha=0.5, random_state=42)
+        models["Ridge Regression (alpha=0.25)"] = Ridge(alpha=0.25, random_state=42)
         models["Ridge Regression (alpha=0.1)"] = Ridge(alpha=0.1, random_state=42)
     return models
 
@@ -154,6 +174,7 @@ def evaluate_cv(
     target_col: str,
     group_col: str,
     n_splits: int = 5,
+    preprocessor_builder: Optional[Callable[..., Any]] = None,
 ) -> Dict[str, Any]:
     """
     Performs GroupKFold cross-validation on the complete dataset.
@@ -177,7 +198,7 @@ def evaluate_cv(
         val_grps = set(groups.iloc[val_idx])
         assert not train_grps.intersection(val_grps), "Group leakage detected in CV split!"
 
-        preprocessor = build_preprocessing_pipeline(numeric_features, categorical_features)
+        preprocessor = (preprocessor_builder or build_preprocessing_pipeline)(numeric_features, categorical_features)
         pipeline = Pipeline([("preprocessor", preprocessor), ("regressor", model)])
 
         pipeline.fit(X_train, y_train)
@@ -222,6 +243,7 @@ def evaluate_holdout(
     group_col: str,
     test_size: float = 0.20,
     random_state: int = 42,
+    preprocessor_builder: Optional[Callable[..., Any]] = None,
 ) -> Dict[str, Any]:
     """
     Evaluates model on an unseen group-isolated holdout test set using GroupShuffleSplit.
@@ -241,7 +263,7 @@ def evaluate_holdout(
     test_grps = set(groups.iloc[test_idx])
     assert not train_grps.intersection(test_grps), "Group leakage detected in holdout split!"
 
-    preprocessor = build_preprocessing_pipeline(numeric_features, categorical_features)
+    preprocessor = (preprocessor_builder or build_preprocessing_pipeline)(numeric_features, categorical_features)
     pipeline = Pipeline([("preprocessor", preprocessor), ("regressor", model)])
 
     pipeline.fit(X_train, y_train)
@@ -294,6 +316,12 @@ def train_and_evaluate_suite(
     results = []
     full_eval_data = {}
 
+    prep_builder = (
+        build_gpu_engineered_preprocessing_pipeline
+        if device_type.lower() == "gpu"
+        else None
+    )
+
     for name, model in candidates.items():
         logger.info("Evaluating %s on %s...", name, device_type.upper())
         cv_res = evaluate_cv(
@@ -304,6 +332,7 @@ def train_and_evaluate_suite(
             target_col=target_col,
             group_col=group_col,
             n_splits=n_cv_splits,
+            preprocessor_builder=prep_builder,
         )
         holdout_res = evaluate_holdout(
             model=model,
@@ -312,6 +341,7 @@ def train_and_evaluate_suite(
             df=df,
             target_col=target_col,
             group_col=group_col,
+            preprocessor_builder=prep_builder,
         )
 
         results.append(
@@ -335,8 +365,10 @@ def train_and_evaluate_suite(
     # Select best model:
     # We prioritize CV R2 and CV MAE since GroupKFold tests across ALL hardware groups,
     # avoiding idiosyncratic variance in a single holdout partition.
-    # Exclude dummy baseline
+    # For GPU, keep the regularized Ridge Regression family (avoids unregularized OLS collinear blowup).
     eligible = comparison_df[~comparison_df["Algorithm"].str.contains("Dummy Baseline")].copy()
+    if device_type.lower() == "gpu":
+        eligible = eligible[eligible["Algorithm"].str.startswith("Ridge Regression")].copy()
     # Sort primarily by CV R2 descending, then CV MAE ascending
     eligible = eligible.sort_values(by=["CV_R2_Mean", "CV_MAE_Mean"], ascending=[False, True])
     best_algorithm_name = eligible.iloc[0]["Algorithm"]
@@ -371,7 +403,12 @@ def save_trained_pipeline(
     X = df[all_features]
     y = df[target_col]
 
-    preprocessor = build_preprocessing_pipeline(numeric_features, categorical_features)
+    prep_builder = (
+        build_gpu_engineered_preprocessing_pipeline
+        if device_type.lower() == "gpu"
+        else None
+    )
+    preprocessor = (prep_builder or build_preprocessing_pipeline)(numeric_features, categorical_features)
     final_pipeline = Pipeline([("preprocessor", preprocessor), ("regressor", best_model)])
     final_pipeline.fit(X, y)
 
@@ -399,6 +436,7 @@ def save_trained_pipeline(
             "categorical_features": categorical_features,
             "total_features": len(all_features),
             "feature_list": all_features,
+            **({"engineered_features": GPU_ENGINEERED_NUMERIC_FEATURES} if device_type.lower() == "gpu" else {}),
         },
         "dataset": {
             "source_file": dataset_path.name,
@@ -458,85 +496,92 @@ def save_trained_pipeline(
     return model_path, metadata_path
 
 
-def execute_full_training() -> Dict[str, Any]:
-    """Orchestrates the entire training, evaluation, model saving, and reporting pipeline."""
-    logger.info("Starting Phase 11B Model Training & Evaluation Suite...")
+def execute_full_training(devices: Tuple[str, ...] = ("cpu", "gpu")) -> Dict[str, Any]:
+    """Orchestrates training, evaluation, model saving, and reporting for selected devices."""
+    logger.info("Starting Phase 11B Model Training & Evaluation Suite (devices=%s)...", devices)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. CPU Training & Evaluation
-    cpu_comp_df, cpu_eval_data, best_cpu_name, best_cpu_model = train_and_evaluate_suite(
-        device_type="cpu",
-        dataset_path=config.CPU_TRAINING_CSV,
-        numeric_features=config.CPU_NUMERIC_FEATURES,
-        categorical_features=config.CPU_CATEGORICAL_FEATURES,
-        target_col=config.CPU_TARGET,
-        group_col="group_id",
-        n_cv_splits=5,
-    )
-    cpu_model_path, cpu_meta_path = save_trained_pipeline(
-        device_type="cpu",
-        dataset_path=config.CPU_TRAINING_CSV,
-        numeric_features=config.CPU_NUMERIC_FEATURES,
-        categorical_features=config.CPU_CATEGORICAL_FEATURES,
-        target_col=config.CPU_TARGET,
-        group_col="group_id",
-        best_algorithm_name=best_cpu_name,
-        best_model=best_cpu_model,
-        eval_data=cpu_eval_data,
-    )
+    summary: Dict[str, Any] = {}
 
-    # 2. GPU Training & Evaluation
-    gpu_comp_df, gpu_eval_data, best_gpu_name, best_gpu_model = train_and_evaluate_suite(
-        device_type="gpu",
-        dataset_path=config.GPU_TRAINING_CSV,
-        numeric_features=config.GPU_NUMERIC_FEATURES,
-        categorical_features=config.GPU_CATEGORICAL_FEATURES,
-        target_col=config.GPU_TARGET,
-        group_col="group_id",
-        n_cv_splits=4,
-    )
-    gpu_model_path, gpu_meta_path = save_trained_pipeline(
-        device_type="gpu",
-        dataset_path=config.GPU_TRAINING_CSV,
-        numeric_features=config.GPU_NUMERIC_FEATURES,
-        categorical_features=config.GPU_CATEGORICAL_FEATURES,
-        target_col=config.GPU_TARGET,
-        group_col="group_id",
-        best_algorithm_name=best_gpu_name,
-        best_model=best_gpu_model,
-        eval_data=gpu_eval_data,
-    )
-
-    # 3. Export CSV Comparison Reports
-    cpu_comp_df.to_csv(REPORTS_DIR / "cpu_model_comparison.csv", index=False)
-    gpu_comp_df.to_csv(REPORTS_DIR / "gpu_model_comparison.csv", index=False)
-
-    # 4. Export Holdout Predictions for Best Models
-    cpu_holdout_preds = cpu_eval_data[best_cpu_name]["holdout"]["predictions_table"]
-    gpu_holdout_preds = gpu_eval_data[best_gpu_name]["holdout"]["predictions_table"]
-    cpu_holdout_preds.to_csv(REPORTS_DIR / "cpu_holdout_predictions.csv", index=False)
-    gpu_holdout_preds.to_csv(REPORTS_DIR / "gpu_holdout_predictions.csv", index=False)
-
-    logger.info("Phase 11B Model Training completed successfully.")
-
-    return {
-        "cpu": {
+    if "cpu" in devices:
+        cpu_comp_df, cpu_eval_data, best_cpu_name, best_cpu_model = train_and_evaluate_suite(
+            device_type="cpu",
+            dataset_path=config.CPU_TRAINING_CSV,
+            numeric_features=config.CPU_NUMERIC_FEATURES,
+            categorical_features=config.CPU_CATEGORICAL_FEATURES,
+            target_col=config.CPU_TARGET,
+            group_col="group_id",
+            n_cv_splits=5,
+        )
+        cpu_model_path, cpu_meta_path = save_trained_pipeline(
+            device_type="cpu",
+            dataset_path=config.CPU_TRAINING_CSV,
+            numeric_features=config.CPU_NUMERIC_FEATURES,
+            categorical_features=config.CPU_CATEGORICAL_FEATURES,
+            target_col=config.CPU_TARGET,
+            group_col="group_id",
+            best_algorithm_name=best_cpu_name,
+            best_model=best_cpu_model,
+            eval_data=cpu_eval_data,
+        )
+        cpu_comp_df.to_csv(REPORTS_DIR / "cpu_model_comparison.csv", index=False)
+        cpu_holdout_preds = cpu_eval_data[best_cpu_name]["holdout"]["predictions_table"]
+        cpu_holdout_preds.to_csv(REPORTS_DIR / "cpu_holdout_predictions.csv", index=False)
+        summary["cpu"] = {
             "comparison": cpu_comp_df,
             "best_name": best_cpu_name,
             "model_path": cpu_model_path,
             "metadata_path": cpu_meta_path,
             "eval_data": cpu_eval_data,
-        },
-        "gpu": {
+        }
+
+    if "gpu" in devices:
+        gpu_comp_df, gpu_eval_data, best_gpu_name, best_gpu_model = train_and_evaluate_suite(
+            device_type="gpu",
+            dataset_path=config.GPU_TRAINING_CSV,
+            numeric_features=config.GPU_NUMERIC_FEATURES,
+            categorical_features=config.GPU_CATEGORICAL_FEATURES,
+            target_col=config.GPU_TARGET,
+            group_col="group_id",
+            n_cv_splits=4,
+        )
+        gpu_model_path, gpu_meta_path = save_trained_pipeline(
+            device_type="gpu",
+            dataset_path=config.GPU_TRAINING_CSV,
+            numeric_features=config.GPU_NUMERIC_FEATURES,
+            categorical_features=config.GPU_CATEGORICAL_FEATURES,
+            target_col=config.GPU_TARGET,
+            group_col="group_id",
+            best_algorithm_name=best_gpu_name,
+            best_model=best_gpu_model,
+            eval_data=gpu_eval_data,
+        )
+        gpu_comp_df.to_csv(REPORTS_DIR / "gpu_model_comparison.csv", index=False)
+        gpu_holdout_preds = gpu_eval_data[best_gpu_name]["holdout"]["predictions_table"]
+        gpu_holdout_preds.to_csv(REPORTS_DIR / "gpu_holdout_predictions.csv", index=False)
+        summary["gpu"] = {
             "comparison": gpu_comp_df,
             "best_name": best_gpu_name,
             "model_path": gpu_model_path,
             "metadata_path": gpu_meta_path,
             "eval_data": gpu_eval_data,
-        },
-    }
+        }
+
+    logger.info("Phase 11B Model Training completed successfully.")
+    return summary
 
 
 if __name__ == "__main__":
-    execute_full_training()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Train BuildWise-AI performance prediction models.")
+    parser.add_argument(
+        "--device",
+        choices=("all", "cpu", "gpu"),
+        default="all",
+        help="Device pipeline(s) to train (default: all).",
+    )
+    args = parser.parse_args()
+    selected = ("cpu", "gpu") if args.device == "all" else (args.device,)
+    execute_full_training(devices=selected)

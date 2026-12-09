@@ -24,6 +24,7 @@ from experiments.performance_prediction.config import (
     CPU_TRAINING_CSV,
     GPU_BENCHMARK_METRIC,
     GPU_BENCHMARK_SUITE,
+    GPU_EXPANSION_CSV,
     GPU_OUTPUT_COLUMNS,
     GPU_SPECIFICATIONS_CSV,
     GPU_TARGET,
@@ -170,6 +171,7 @@ def prepare_gpu_dataset(
     components_path: Path = COMPONENTS_CSV,
     benchmarks_path: Path = BENCHMARKS_CSV,
     specifications_path: Path = GPU_SPECIFICATIONS_CSV,
+    expansion_path: Optional[Path] = GPU_EXPANSION_CSV,
     output_path: Optional[Path] = GPU_TRAINING_CSV,
 ) -> pd.DataFrame:
     """
@@ -219,6 +221,7 @@ def prepare_gpu_dataset(
 
     # 3. Construct records
     records: List[Dict] = []
+    seen_cids = set()
     comp_by_cid = {str(c["component_id"]).strip(): c for _, c in gpu_comp.iterrows()}
 
     for cid, bench_row in bench_by_cid.items():
@@ -238,6 +241,7 @@ def prepare_gpu_dataset(
             enrichment_map=spec_row,
             family_group_row=spec_row,
         )
+        seen_cids.add(cid)
 
         record = {
             "component_id": cid,
@@ -259,6 +263,41 @@ def prepare_gpu_dataset(
             GPU_TARGET: score_val,
         }
         records.append(record)
+
+    # 4. Append verified external GPU expansion benchmarks if available
+    if expansion_path is not None and Path(expansion_path).is_file():
+        exp_df = pd.read_csv(expansion_path)
+        exp_df = exp_df[
+            (exp_df["benchmark_suite"].astype(str).str.strip() == GPU_BENCHMARK_SUITE)
+            & (exp_df["benchmark_metric"].astype(str).str.strip() == GPU_BENCHMARK_METRIC)
+        ]
+        for _, exp_row in exp_df.iterrows():
+            cid = str(exp_row["component_id"]).strip()
+            if cid in seen_cids:
+                continue
+            score_val = float(exp_row["score"])
+            if score_val <= 0 or pd.isna(score_val):
+                raise ValueError(f"Invalid non-positive expansion score for {cid}: {score_val}")
+            seen_cids.add(cid)
+            records.append({
+                "component_id": cid,
+                "benchmark_id": str(exp_row["benchmark_id"]).strip(),
+                "brand": str(exp_row["brand"]).strip(),
+                "model": str(exp_row["model"]).strip(),
+                "base_die_group_id": str(exp_row["base_die_group_id"]).strip(),
+                "sku_group_id": str(exp_row["sku_group_id"]).strip(),
+                "group_id": str(exp_row["group_id"]).strip(),
+                "vram_gb": float(exp_row["vram_gb"]),
+                "memory_bus_width_bits": int(exp_row["memory_bus_width_bits"]),
+                "memory_bandwidth_gbps": float(exp_row["memory_bandwidth_gbps"]),
+                "base_clock_mhz": float(exp_row["base_clock_mhz"]),
+                "boost_clock_mhz": float(exp_row["boost_clock_mhz"]),
+                "board_power_w": float(exp_row["board_power_w"]),
+                "architecture": str(exp_row["architecture"]).strip(),
+                "chipmaker": str(exp_row["chipmaker"]).strip(),
+                "memory_type": str(exp_row["memory_type"]).strip(),
+                GPU_TARGET: score_val,
+            })
 
     df_gpu = pd.DataFrame(records)[GPU_OUTPUT_COLUMNS]
 

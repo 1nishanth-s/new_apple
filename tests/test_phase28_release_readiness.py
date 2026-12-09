@@ -44,9 +44,9 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         self.assertEqual(res_sum.status_code, 200)
         summary = res_sum.json()
         self.assertEqual(summary["components_count"], 1072)
-        self.assertEqual(summary["priced_components_count"], 1072)
-        self.assertEqual(summary["prices_count"], 1131)
-        self.assertEqual(summary["benchmarks_count"], 241)
+        self.assertEqual(summary["priced_components_count"], 582)
+        self.assertEqual(summary["prices_count"], 612)
+        self.assertEqual(summary["benchmarks_count"], 266)
         for removed_key in (
             "browsable_components_count",
             "hidden_components_count",
@@ -66,11 +66,11 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         for item in res_rx580.json():
             self.assertNotEqual(item["lifecycle_status"], "DISCONTINUED")
 
-        # UNKNOWN lifecycle components remain present and flagged rather than deleted
+        # Priced UNKNOWN lifecycle components remain present and flagged rather than deleted
         unknown_id = next(
             cid
             for cid, ms in self.catalog.market_status_lookup.items()
-            if ms.get("lifecycle_status") == "UNKNOWN"
+            if ms.get("lifecycle_status") == "UNKNOWN" and self.catalog.has_valid_price(cid)
         )
         res_unk = self.client.get("/api/catalog/components", params={"query": unknown_id})
         self.assertEqual(res_unk.status_code, 200)
@@ -81,7 +81,7 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         comp, prices, issues = load_and_validate(ROOT / "data")
         self.assertEqual(issues, [])
         self.assertEqual(len(comp), 1072)
-        self.assertEqual(len(prices), 1131)
+        self.assertEqual(len(prices), 612)
 
         arch_dir = ROOT / "archive" / "catalog_excluded"
         arch_comp = pd.read_csv(arch_dir / "components_excluded.csv")
@@ -98,6 +98,7 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         bench = pd.read_csv(ROOT / "data" / "benchmarks.csv")
         mkt = pd.read_csv(ROOT / "data" / "component_market_status.csv")
         gpu_specs = pd.read_csv(ROOT / "data" / "ml" / "gpu_specifications_v1.csv")
+        gpu_exp = pd.read_csv(ROOT / "data" / "ml" / "gpu_benchmark_expansion_v1.csv")
         cpu_tr = pd.read_csv(ROOT / "experiments" / "performance_prediction" / "data" / "cpu_training_dataset.csv")
         gpu_tr = pd.read_csv(ROOT / "experiments" / "performance_prediction" / "data" / "gpu_training_dataset.csv")
 
@@ -105,9 +106,9 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         self.assertEqual(set(bench["component_id"]) - cids, set())
         self.assertEqual(set(mkt["component_id"]), cids)
         self.assertEqual(set(gpu_specs["component_id"]) - cids, set())
-        self.assertEqual(set(gpu_tr["component_id"]) - cids, set())
+        self.assertEqual(set(gpu_tr["component_id"]) - (cids | set(gpu_exp["component_id"])), set())
         self.assertEqual(len(cpu_tr), 208)
-        self.assertEqual(len(gpu_tr), 102)
+        self.assertEqual(len(gpu_tr), 160)
 
         self.assertFalse(comp["component_id"].duplicated().any())
         self.assertFalse(prices["price_id"].duplicated().any())
@@ -141,7 +142,7 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         with open(ROOT / "experiments" / "performance_prediction" / "models" / "cpu_model_metadata.json") as f:
             self.assertEqual(json.load(f)["selected_algorithm"], "Gradient Boosting")
         with open(ROOT / "experiments" / "performance_prediction" / "models" / "gpu_model_metadata.json") as f:
-            self.assertEqual(json.load(f)["selected_algorithm"], "Ridge Regression (alpha=1.0)")
+            self.assertEqual(json.load(f)["selected_algorithm"], "Ridge Regression (alpha=0.1)")
 
     def test_03_fresh_sqlite_auto_initialization(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

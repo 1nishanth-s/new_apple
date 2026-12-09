@@ -1,1 +1,491 @@
 component_id,component_name,category,manufacturer,model,price_coverage_status,source_evidence_status,research_priority
+amd-ryzen-9-9900x3d,AMD Ryzen 9 9900X3D,cpu,AMD,Ryzen 9 9900X3D,unpriced,not_yet_researched,low
+cpu-intel-core-ultra-7-265kf,Intel Core Ultra 7 265KF,cpu,Intel,Core Ultra 7 265KF,unpriced,not_yet_researched,high
+cpu-intel-core-ultra-5-225,Intel Core Ultra 5 225,cpu,Intel,Core Ultra 5 225,unpriced,not_yet_researched,high
+cpu-intel-core-i7-14700k,Intel Core i7-14700K,cpu,Intel,Core i7-14700K,unpriced,not_yet_researched,high
+cpu-intel-core-i9-14900k,Intel Core i9-14900K,cpu,Intel,Core i9-14900K,unpriced,not_yet_researched,low
+cpu-intel-core-i9-14900kf,Intel Core i9-14900KF,cpu,Intel,Core i9-14900KF,unpriced,not_yet_researched,low
+amd-ryzen-5-8600g,AMD Ryzen 5 8600G,cpu,AMD,Ryzen 5 8600G,unpriced,not_yet_researched,low
+gpu-rog-astral-5080-oc,ASUS ROG Astral RTX 5080 OC,gpu,ASUS,ROG Astral RTX 5080 OC,unpriced,not_yet_researched,high
+gpu-nvidia-asus-tuf-rtx5060ti-o8g,ASUS TUF Gaming GeForce RTX 5060 Ti 8GB GDDR7 OC Edition,gpu,ASUS,TUF Gaming GeForce RTX 5060 Ti 8GB GDDR7 OC Edition,unpriced,not_yet_researched,high
+gpu-nvidia-asus-dual-rtx5050-8g,ASUS Dual GeForce RTX 5050 8GB GDDR6,gpu,ASUS,Dual GeForce RTX 5050 8GB GDDR6,unpriced,not_yet_researched,low
+gpu-amd-radeon-rx-9070-16gb,AMD Radeon RX 9070 16GB,gpu,AMD,Radeon RX 9070 16GB,unpriced,not_yet_researched,high
+gpu-amd-radeon-rx-9070-gre-12gb,AMD Radeon RX 9070 GRE 12GB,gpu,AMD,Radeon RX 9070 GRE 12GB,unpriced,not_yet_researched,high
+gpu-amd-radeon-rx-7900-xtx-24gb,AMD Radeon RX 7900 XTX 24GB,gpu,AMD,Radeon RX 7900 XTX 24GB,unpriced,not_yet_researched,low
+gpu-amd-radeon-rx-7900-gre-16gb,AMD Radeon RX 7900 GRE 16GB,gpu,AMD,Radeon RX 7900 GRE 16GB,unpriced,not_yet_researched,low
+gpu-intel-arc-b570-10gb,Intel Arc B570 10GB,gpu,Intel,Arc B570 10GB,unpriced,not_yet_researched,low
+mb-x870e-hero,ASUS ROG Crosshair X870E Hero,motherboard,ASUS,ROG Crosshair X870E Hero,unpriced,not_yet_researched,medium
+mb-asus-rog-strix-b860-i-gaming-wifi,ASUS ROG Strix B860-I Gaming WiFi,motherboard,ASUS,ROG Strix B860-I Gaming WiFi,unpriced,not_yet_researched,medium
+mb-asus-tuf-gaming-x870-plus-wifi,ASUS TUF Gaming X870-PLUS WiFi,motherboard,ASUS,TUF Gaming X870-PLUS WiFi,unpriced,not_yet_researched,medium
+mb-asus-rog-strix-b650-a-gaming-wifi,ASUS ROG Strix B650-A Gaming WiFi,motherboard,ASUS,ROG Strix B650-A Gaming WiFi,unpriced,not_yet_researched,medium
+corsair-vengeance-ddr5-6000-cl36-16gb,Corsair Vengeance DDR5 16GB (2x8GB) 6000MT/s CL36 (CMK16GX5M2E6000Z36),ram,Corsair,Vengeance DDR5 16GB (2x8GB) 6000MT/s CL36 (CMK16GX5M2E6000Z36),unpriced,not_yet_researched,medium
+corsair-vengeance-rgb-rs-ddr5-6000-cl40-64gb,Corsair Vengeance RGB RS DDR5 64GB (2x32GB) 6000MT/s CL40 (CMG64GX5M2D6000Z40),ram,Corsair,Vengeance RGB RS DDR5 64GB (2x32GB) 6000MT/s CL40 (CMG64GX5M2D6000Z40),unpriced,not_yet_researched,medium
+gskill-flare-x5-ddr5-6000-cl30-64gb,G.Skill Flare X5 DDR5 64GB (2x32GB) 6000MT/s CL30 (F5-6000J3040G32GX2-FX5),ram,G.Skill,Flare X5 DDR5 64GB (2x32GB) 6000MT/s CL30 (F5-6000J3040G32GX2-FX5),unpriced,not_yet_researched,medium
+gskill-trident-z5-neo-rgb-ddr5-6000-cl28-96gb,G.Skill Trident Z5 Neo RGB DDR5 96GB (2x48GB) 6000MT/s CL28 (F5-6000J2836F48GX2-TZ5NR),ram,G.Skill,Trident Z5 Neo RGB DDR5 96GB (2x48GB) 6000MT/s CL28 (F5-6000J2836F48GX2-TZ5NR),unpriced,not_yet_researched,medium
+gskill-trident-z5-neo-rgb-ddr5-6000-cl36-128gb,G.Skill Trident Z5 Neo RGB DDR5 128GB (2x64GB) 6000MT/s CL36 (F5-6000J3644D64GX2-TZ5NR),ram,G.Skill,Trident Z5 Neo RGB DDR5 128GB (2x64GB) 6000MT/s CL36 (F5-6000J3644D64GX2-TZ5NR),unpriced,not_yet_researched,medium
+samsung-9100-pro-2tb,Samsung 9100 PRO 2TB,storage,Samsung,9100 PRO 2TB,unpriced,not_yet_researched,medium
+samsung-870-evo-2tb,Samsung 870 EVO 2TB,storage,Samsung,870 EVO 2TB,unpriced,not_yet_researched,medium
+wd-blue-sa510-2tb,Western Digital WD Blue SA510 2TB,storage,Western Digital,WD Blue SA510 2TB,unpriced,not_yet_researched,medium
+wd-black-sn8100-2tb,Western Digital WD_BLACK SN8100 2TB,storage,Western Digital,WD_BLACK SN8100 2TB,unpriced,not_yet_researched,medium
+wd-black-sn8100-4tb,Western Digital WD_BLACK SN8100 4TB,storage,Western Digital,WD_BLACK SN8100 4TB,unpriced,not_yet_researched,medium
+psu-bequiet-power-zone-2-1000w,be quiet! Power Zone 2 1000W,psu,be quiet!,Power Zone 2 1000W,unpriced,not_yet_researched,medium
+psu-thermaltake-toughpower-gt-850w,Thermaltake Toughpower GT 850W,psu,Thermaltake,Toughpower GT 850W,unpriced,not_yet_researched,medium
+psu-nzxt-c1000-gold-atx31,NZXT C1000 Gold ATX 3.1,psu,NZXT,C1000 Gold ATX 3.1,unpriced,not_yet_researched,medium
+psu-lianli-sp750-v2-gold,Lian Li SP750 V2 Gold (SP750G.B),psu,Lian Li,SP750 V2 Gold (SP750G.B),unpriced,not_yet_researched,medium
+psu-asrock-pg-1600g,ASRock Phantom Gaming PG-1600G,psu,ASRock,Phantom Gaming PG-1600G,unpriced,not_yet_researched,medium
+psu-msi-mpg-a850gs-pcie5,MSI MPG A850GS PCIE5,psu,MSI,MPG A850GS PCIE5,unpriced,not_yet_researched,medium
+case-h7-flow,NZXT H7 Flow (2024),case,NZXT,H7 Flow (2024),unpriced,not_yet_researched,low
+case-o11-d-evo,Lian Li O11 Dynamic EVO RGB,case,Lian Li,O11 Dynamic EVO RGB,unpriced,not_yet_researched,low
+case-corsair-frame-4000d-rs-argb,Corsair FRAME 4000D RS ARGB,case,Corsair,FRAME 4000D RS ARGB,unpriced,not_yet_researched,low
+case-lian-li-vector-v100rx,Lian Li Vector V100RX (Black),case,Lian Li,Vector V100RX (Black),unpriced,not_yet_researched,low
+case-thermaltake-view-270-plus-tg-argb,Thermaltake View 270 Plus TG ARGB (CA-1Y7-00M1WN-01),case,Thermaltake,View 270 Plus TG ARGB (CA-1Y7-00M1WN-01),unpriced,not_yet_researched,low
+case-montech-xr-black,Montech XR (Black),case,Montech,XR (Black),unpriced,not_yet_researched,low
+case-bequiet-pure-base-501-black,be quiet! Pure Base 501 Black (BG073),case,be quiet!,Pure Base 501 Black (BG073),unpriced,not_yet_researched,low
+case-cooler-master-nr200,Cooler Master NR200 (MCB-NR200-KNNN-S00),case,Cooler Master,NR200 (MCB-NR200-KNNN-S00),unpriced,not_yet_researched,low
+case-fractal-design-ridge-black,Fractal Design Ridge (Black),case,Fractal Design,Ridge (Black),unpriced,not_yet_researched,low
+cooler-cm-hyper-212-black,Cooler Master Hyper 212 Black (RR-S4KK-25SN-R1),cooler,Cooler Master,Hyper 212 Black (RR-S4KK-25SN-R1),unpriced,not_yet_researched,low
+DS3_CPU_024,AMD Ryzen 5 7500F,cpu,AMD,Ryzen 5 7500F,unpriced,not_yet_researched,low
+DS3_CPU_028,AMD Ryzen 5 7600X3D,cpu,AMD,Ryzen 5 7600X3D,unpriced,not_yet_researched,high
+DS3_CPU_033,Intel Core i7-12700KF,cpu,Intel,Core i7-12700KF,unpriced,not_yet_researched,low
+DS3_CPU_034,AMD Ryzen 9 5900X,cpu,AMD,Ryzen 9 5900X,unpriced,not_yet_researched,low
+DS3_CPU_039,AMD Ryzen 7 5800X3D,cpu,AMD,Ryzen 7 5800X3D,unpriced,not_yet_researched,low
+DS3_CPU_046,Intel Core i9-12900K,cpu,Intel,Core i9-12900K,unpriced,not_yet_researched,low
+DS3_CPU_052,Intel Core i7-13700K,cpu,Intel,Core i7-13700K,unpriced,not_yet_researched,low
+DS3_CPU_056,Intel Core i5-13600KF,cpu,Intel,Core i5-13600KF,unpriced,not_yet_researched,low
+DS3_MB_004,Gigabyte X870E AORUS ELITE WIFI7,motherboard,Gigabyte,X870E AORUS ELITE WIFI7,unpriced,not_yet_researched,medium
+DS3_MB_009,MSI MAG X870 TOMAHAWK WIFI,motherboard,MSI,MAG X870 TOMAHAWK WIFI,unpriced,not_yet_researched,medium
+DS3_MB_011,ASUS B650E MAX GAMING WIFI W,motherboard,ASUS,B650E MAX GAMING WIFI W,unpriced,not_yet_researched,medium
+DS3_MB_016,MSI PRO B550M-VC WIFI,motherboard,MSI,PRO B550M-VC WIFI,unpriced,not_yet_researched,medium
+DS3_MB_017,MSI PRO Z790-A MAX WIFI,motherboard,MSI,PRO Z790-A MAX WIFI,unpriced,not_yet_researched,medium
+DS3_MB_018,ASUS TUF GAMING B650-PLUS WIFI,motherboard,ASUS,TUF GAMING B650-PLUS WIFI,unpriced,not_yet_researched,medium
+DS3_MB_023,ASRock B850M-X WiFi R2.0,motherboard,ASRock,B850M-X WiFi R2.0,unpriced,not_yet_researched,medium
+DS3_MB_025,MSI MAG B850 TOMAHAWK MAX WIFI,motherboard,MSI,MAG B850 TOMAHAWK MAX WIFI,unpriced,not_yet_researched,medium
+DS3_MB_030,Gigabyte B850 AORUS ELITE WIFI7,motherboard,Gigabyte,B850 AORUS ELITE WIFI7,unpriced,not_yet_researched,medium
+DS3_MB_033,ASRock A620I LIGHTNING WIFI,motherboard,ASRock,A620I LIGHTNING WIFI,unpriced,not_yet_researched,medium
+DS3_MB_034,ASUS TUF GAMING B550-PLUS WIFI II,motherboard,ASUS,TUF GAMING B550-PLUS WIFI II,unpriced,not_yet_researched,medium
+DS3_MB_039,ASRock B450M/ac R2.0,motherboard,ASRock,B450M/ac R2.0,unpriced,not_yet_researched,medium
+DS3_MB_044,ASUS ROG STRIX B550-F GAMING WIFI II,motherboard,ASUS,ROG STRIX B550-F GAMING WIFI II,unpriced,not_yet_researched,medium
+DS3_MB_049,ASRock B850M Pro-A WiFi,motherboard,ASRock,B850M Pro-A WiFi,unpriced,not_yet_researched,medium
+DS3_MB_054,ASUS ROG STRIX B650E-F GAMING WIFI,motherboard,ASUS,ROG STRIX B650E-F GAMING WIFI,unpriced,not_yet_researched,medium
+DS3_MB_055,ASUS ROG STRIX B850-A GAMING WIFI,motherboard,ASUS,ROG STRIX B850-A GAMING WIFI,unpriced,not_yet_researched,medium
+DS3_MB_056,ASRock B550M Pro4,motherboard,ASRock,B550M Pro4,unpriced,not_yet_researched,medium
+DS3_MB_057,MSI MAG X670E TOMAHAWK WIFI,motherboard,MSI,MAG X670E TOMAHAWK WIFI,unpriced,not_yet_researched,medium
+DS3_MB_058,ASUS TUF GAMING B650M-E WIFI,motherboard,ASUS,TUF GAMING B650M-E WIFI,unpriced,not_yet_researched,medium
+DS3_MB_066,MSI B550-A PRO,motherboard,MSI,B550-A PRO,unpriced,not_yet_researched,medium
+DS3_MB_067,ASUS ROG CROSSHAIR X870E EXTREME,motherboard,ASUS,ROG CROSSHAIR X870E EXTREME,unpriced,not_yet_researched,medium
+DS3_MB_069,ASUS TUF GAMING Z790-PLUS WIFI,motherboard,ASUS,TUF GAMING Z790-PLUS WIFI,unpriced,not_yet_researched,medium
+DS3_MB_073,Gigabyte X870I AORUS PRO ICE,motherboard,Gigabyte,X870I AORUS PRO ICE,unpriced,not_yet_researched,medium
+DS3_MB_076,ASRock X870 Pro RS,motherboard,ASRock,X870 Pro RS,unpriced,not_yet_researched,medium
+DS3_MB_081,ASRock B650M-HDV/M.2,motherboard,ASRock,B650M-HDV/M.2,unpriced,not_yet_researched,medium
+DS3_MB_084,Gigabyte B550 EAGLE WIFI6,motherboard,Gigabyte,B550 EAGLE WIFI6,unpriced,not_yet_researched,medium
+DS3_RAM_004,Corsair Vengeance 32 GB (2x16GB) DDR5 DDR5-6000 CL30,ram,Corsair,Vengeance 32 GB (2x16GB) DDR5 DDR5-6000 CL30,unpriced,not_yet_researched,medium
+DS3_RAM_007,G.Skill Trident Z5 RGB 64 GB,ram,G.Skill,Trident Z5 RGB 64 GB,unpriced,not_yet_researched,medium
+DS3_RAM_008,Corsair Vengeance RGB 64 GB,ram,Corsair,Vengeance RGB 64 GB,unpriced,not_yet_researched,medium
+DS3_RAM_012,Corsair Vengeance LPX 32 GB (2x16GB) DDR4 DDR4-3200 CL16,ram,Corsair,Vengeance LPX 32 GB (2x16GB) DDR4 DDR4-3200 CL16,unpriced,not_yet_researched,medium
+DS3_RAM_014,G.Skill Trident Z5 Neo RGB 64 GB,ram,G.Skill,Trident Z5 Neo RGB 64 GB,unpriced,not_yet_researched,medium
+DS3_RAM_016,G.Skill Flare X5 32 GB,ram,G.Skill,Flare X5 32 GB,unpriced,not_yet_researched,medium
+DS3_RAM_017,Kingston FURY Beast 16 GB (2x8GB) DDR5 DDR5-5200 CL40,ram,Kingston,FURY Beast 16 GB (2x8GB) DDR5 DDR5-5200 CL40,unpriced,not_yet_researched,medium
+DS3_RAM_019,Corsair Vengeance 64 GB (2x32GB) DDR5 DDR5-5200 CL40,ram,Corsair,Vengeance 64 GB (2x32GB) DDR5 DDR5-5200 CL40,unpriced,not_yet_researched,medium
+DS3_RAM_020,G.Skill Flare X5 64 GB,ram,G.Skill,Flare X5 64 GB,unpriced,not_yet_researched,medium
+DS3_RAM_021,Corsair Vengeance RGB 32 GB (2x16GB) DDR5 DDR5-6000 CL30,ram,Corsair,Vengeance RGB 32 GB (2x16GB) DDR5 DDR5-6000 CL30,unpriced,not_yet_researched,medium
+DS3_RAM_027,G.Skill Trident Z RGB 32 GB,ram,G.Skill,Trident Z RGB 32 GB,unpriced,not_yet_researched,medium
+DS3_RAM_030,Crucial Classic 16 GB,ram,Crucial,Classic 16 GB,unpriced,not_yet_researched,medium
+DS3_RAM_032,G.Skill Ripjaws S5 32 GB,ram,G.Skill,Ripjaws S5 32 GB,unpriced,not_yet_researched,medium
+DS3_RAM_033,Corsair Vengeance LPX 64 GB,ram,Corsair,Vengeance LPX 64 GB,unpriced,not_yet_researched,medium
+DS3_RAM_037,Crucial Pro 32 GB (2x16GB) DDR4 DDR4-3200 CL22,ram,Crucial,Pro 32 GB (2x16GB) DDR4 DDR4-3200 CL22,unpriced,not_yet_researched,medium
+DS3_GPU_001,MSI GeForce RTX 3060 Ventus 2X 12G,gpu,MSI,GeForce RTX 3060 Ventus 2X 12G,unpriced,not_yet_researched,low
+DS3_GPU_005,XFX Speedster SWFT 210,gpu,XFX,Speedster SWFT 210,unpriced,not_yet_researched,low
+DS3_GPU_006,PowerColor RX7800XT 16G-P,gpu,PowerColor,RX7800XT 16G-P,unpriced,not_yet_researched,high
+DS3_GPU_007,Gigabyte GeForce RTX 4070 SUPER WINDFORCE OC 12GB,gpu,Gigabyte,GeForce RTX 4070 SUPER WINDFORCE OC 12GB,unpriced,not_yet_researched,low
+DS3_GPU_008,Zotac GAMING Twin Edge,gpu,Zotac,GAMING Twin Edge,unpriced,not_yet_researched,low
+DS3_GPU_011,ASUS Dual GeForce RTX 3060 V2 OC Edition,gpu,ASUS,Dual GeForce RTX 3060 V2 OC Edition,unpriced,not_yet_researched,low
+DS3_GPU_014,ASUS Radeon RX 7600 DUAL EVO OC 8GB,gpu,ASUS,Radeon RX 7600 DUAL EVO OC 8GB,unpriced,not_yet_researched,high
+DS3_GPU_021,ASUS GeForce RTX 3070 TUF GAMING OC 8GB,gpu,ASUS,GeForce RTX 3070 TUF GAMING OC 8GB,unpriced,not_yet_researched,low
+DS3_GPU_024,Gigabyte GAMING OC Rev 2.0,gpu,Gigabyte,GAMING OC Rev 2.0,unpriced,not_yet_researched,low
+DS3_GPU_025,MSI VENTUS 2X XS OC,gpu,MSI,VENTUS 2X XS OC,unpriced,not_yet_researched,low
+DS3_GPU_027,ASUS GeForce RTX 4060 Ti DUAL EVO OC 8GB,gpu,ASUS,GeForce RTX 4060 Ti DUAL EVO OC 8GB,unpriced,not_yet_researched,low
+DS3_GPU_031,XFX Speedster QICK 319 BLACK,gpu,XFX,Speedster QICK 319 BLACK,unpriced,not_yet_researched,low
+DS3_GPU_032,Gigabyte GeForce RTX 4060 GAMING OC 8GB,gpu,Gigabyte,GeForce RTX 4060 GAMING OC 8GB,unpriced,not_yet_researched,low
+DS3_GPU_036,ASUS ROG STRIX GAMING OC,gpu,ASUS,ROG STRIX GAMING OC,unpriced,not_yet_researched,low
+DS3_GPU_041,ASUS Radeon RX 7800 XT DUAL OC 16GB,gpu,ASUS,Radeon RX 7800 XT DUAL OC 16GB,unpriced,not_yet_researched,high
+DS3_GPU_042,Sapphire Radeon RX 7800 XT PULSE 16GB,gpu,Sapphire,Radeon RX 7800 XT PULSE 16GB,unpriced,not_yet_researched,high
+DS3_GPU_043,XFX Radeon RX 6650 XT Speedster SWFT 210 Core 8GB,gpu,XFX,Radeon RX 6650 XT Speedster SWFT 210 Core 8GB,unpriced,not_yet_researched,low
+DS3_GPU_044,XFX Radeon RX 7600 Speedster SWFT 210 Core 8GB,gpu,XFX,Radeon RX 7600 Speedster SWFT 210 Core 8GB,unpriced,not_yet_researched,high
+DS3_GPU_045,Gigabyte GeForce RTX 3070 GAMING OC 8GB,gpu,Gigabyte,GeForce RTX 3070 GAMING OC 8GB,unpriced,not_yet_researched,low
+DS3_GPU_048,Gigabyte WINDFORCE V2,gpu,Gigabyte,WINDFORCE V2,unpriced,not_yet_researched,low
+DS3_GPU_049,MSI GeForce RTX 4070 SUPER VENTUS 2X OC 12GB,gpu,MSI,GeForce RTX 4070 SUPER VENTUS 2X OC 12GB,unpriced,not_yet_researched,low
+DS3_STORAGE_002,Crucial P3 Plus 1TB,storage,Crucial,P3 Plus 1TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_007,Samsung 990 EVO Plus 2TB,storage,Samsung,990 EVO Plus 2TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_012,Western Digital Black SN770 1TB,storage,Western Digital,Black SN770 1TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_019,Crucial P3 Plus 4TB,storage,Crucial,P3 Plus 4TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_020,Western Digital WD_Black SN850X,storage,Western Digital,WD_Black SN850X,unpriced,not_yet_researched,medium
+DS3_STORAGE_023,Seagate IronWolf Pro,storage,Seagate,IronWolf Pro,unpriced,not_yet_researched,medium
+DS3_STORAGE_024,Seagate BarraCuda,storage,Seagate,BarraCuda,unpriced,not_yet_researched,medium
+DS3_STORAGE_025,Samsung 980 Pro 2TB,storage,Samsung,980 Pro 2TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_026,Samsung 970 Evo Plus 1TB,storage,Samsung,970 Evo Plus 1TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_028,Crucial T500,storage,Crucial,T500,unpriced,not_yet_researched,medium
+DS3_STORAGE_030,Samsung 980 Pro 1TB,storage,Samsung,980 Pro 1TB,unpriced,not_yet_researched,medium
+DS3_STORAGE_036,Western Digital WD Blue SN5000,storage,Western Digital,WD Blue SN5000,unpriced,not_yet_researched,medium
+DS3_STORAGE_037,Western Digital WD_BLACK SN7100,storage,Western Digital,WD_BLACK SN7100,unpriced,not_yet_researched,medium
+DS3_STORAGE_039,Kingston KC3000,storage,Kingston,KC3000,unpriced,not_yet_researched,medium
+DS3_STORAGE_040,Samsung 970 Evo Plus 500GB,storage,Samsung,970 Evo Plus 500GB,unpriced,not_yet_researched,medium
+DS3_PSU_004,Corsair RM1000e (2023),psu,Corsair,RM1000e (2023),unpriced,not_yet_researched,medium
+DS3_PSU_005,Corsair RM750e (2025),psu,Corsair,RM750e (2025),unpriced,not_yet_researched,medium
+DS3_PSU_012,Corsair SF750 (2024),psu,Corsair,SF750 (2024),unpriced,not_yet_researched,medium
+DS3_PSU_016,Corsair RM850,psu,Corsair,RM850,unpriced,not_yet_researched,medium
+DS3_PSU_017,Corsair SF850 (2024),psu,Corsair,SF850 (2024),unpriced,not_yet_researched,medium
+DS3_PSU_019,Corsair RM650e (2025),psu,Corsair,RM650e (2025),unpriced,not_yet_researched,medium
+DS3_PSU_021,Corsair RM750e (2023),psu,Corsair,RM750e (2023),unpriced,not_yet_researched,medium
+DS3_PSU_022,Cooler Master V850 SFX GOLD,psu,Cooler Master,V850 SFX GOLD,unpriced,not_yet_researched,medium
+DS3_PSU_025,Corsair CX650M (2021),psu,Corsair,CX650M (2021),unpriced,not_yet_researched,medium
+DS3_PSU_027,Corsair RM750,psu,Corsair,RM750,unpriced,not_yet_researched,medium
+DS3_PSU_028,Corsair RM850e (2023),psu,Corsair,RM850e (2023),unpriced,not_yet_researched,medium
+DS3_PSU_029,Corsair RM850x (2021),psu,Corsair,RM850x (2021),unpriced,not_yet_researched,medium
+DS3_CASE_004,Corsair 3500X ARGB,case,Corsair,3500X ARGB,unpriced,not_yet_researched,low
+DS3_CASE_006,Lian Li Lancool 207,case,Lian Li,Lancool 207,unpriced,not_yet_researched,low
+DS3_CASE_007,NZXT H9 Flow (2023),case,NZXT,H9 Flow (2023),unpriced,not_yet_researched,low
+DS3_CASE_011,Montech AIR 903 MAX,case,Montech,AIR 903 MAX,unpriced,not_yet_researched,low
+DS3_CASE_014,Fractal Design North XL,case,Fractal Design,North XL,unpriced,not_yet_researched,low
+DS3_CASE_018,Phanteks XT PRO ULTRA,case,Phanteks,XT PRO ULTRA,unpriced,not_yet_researched,low
+DS3_CASE_021,Lian Li O11D EVO RGB,case,Lian Li,O11D EVO RGB,unpriced,not_yet_researched,low
+DS3_CASE_022,NZXT H6 Flow,case,NZXT,H6 Flow,unpriced,not_yet_researched,low
+DS3_CASE_023,Montech AIR 903 BASE,case,Montech,AIR 903 BASE,unpriced,not_yet_researched,low
+DS3_CASE_028,Fractal Design Pop XL Air,case,Fractal Design,Pop XL Air,unpriced,not_yet_researched,low
+DS3_CASE_029,Lian Li LANCOOL 217,case,Lian Li,LANCOOL 217,unpriced,not_yet_researched,low
+DS3_COOLER_002,ARCTIC Liquid Freezer III Pro 360,cooler,ARCTIC,Liquid Freezer III Pro 360,unpriced,not_yet_researched,low
+DS3_COOLER_004,Thermalright Phantom Spirit 120 SE ARGB,cooler,Thermalright,Phantom Spirit 120 SE ARGB,unpriced,not_yet_researched,low
+DS3_COOLER_005,Thermalright Aqua Elite V3 360mm,cooler,Thermalright,Aqua Elite V3 360mm,unpriced,not_yet_researched,low
+DS3_COOLER_007,Corsair NAUTILUS 360 RS ARGB,cooler,Corsair,NAUTILUS 360 RS ARGB,unpriced,not_yet_researched,low
+DS3_COOLER_008,ARCTIC Liquid Freezer III 360 A-RGB,cooler,ARCTIC,Liquid Freezer III 360 A-RGB,unpriced,not_yet_researched,low
+DS3_COOLER_009,Thermalright Assassin X 120 Refined SE,cooler,Thermalright,Assassin X 120 Refined SE,unpriced,not_yet_researched,low
+DS3_COOLER_010,Cooler Master MasterLiquid 360L Core ARGB,cooler,Cooler Master,MasterLiquid 360L Core ARGB,unpriced,not_yet_researched,low
+DS3_COOLER_011,ARCTIC Liquid Freezer III Pro A-RGB 360,cooler,ARCTIC,Liquid Freezer III Pro A-RGB 360,unpriced,not_yet_researched,low
+DS3_COOLER_012,Thermalright Phantom Spirit 120 SE,cooler,Thermalright,Phantom Spirit 120 SE,unpriced,not_yet_researched,low
+DS3_COOLER_013,Thermalright Aqua Elite V3 240mm,cooler,Thermalright,Aqua Elite V3 240mm,unpriced,not_yet_researched,low
+DS3_COOLER_016,ARCTIC Freezer 36,cooler,ARCTIC,Freezer 36,unpriced,not_yet_researched,low
+DS3_COOLER_019,Thermalright Phantom Spirit EVO,cooler,Thermalright,Phantom Spirit EVO,unpriced,not_yet_researched,low
+DS3_COOLER_020,Noctua NH-D15,cooler,Noctua,NH-D15,unpriced,not_yet_researched,low
+DS3_COOLER_021,Thermalright Frozen Notte ARGB,cooler,Thermalright,Frozen Notte ARGB,unpriced,not_yet_researched,low
+DS3_COOLER_022,Thermalright Peerless Assassin 120 SE WHITE ARGB,cooler,Thermalright,Peerless Assassin 120 SE WHITE ARGB,unpriced,not_yet_researched,low
+DS3_COOLER_025,Noctua NH-L9x65 chromax.black,cooler,Noctua,NH-L9x65 chromax.black,unpriced,not_yet_researched,low
+CAND_CPU_002,AMD Ryzen 3 1300X,cpu,AMD,Ryzen 3 1300X,unpriced,not_yet_researched,low
+CAND_CPU_003,AMD Ryzen 5 1400,cpu,AMD,Ryzen 5 1400,unpriced,not_yet_researched,low
+CAND_CPU_004,AMD Ryzen 5 1500X,cpu,AMD,Ryzen 5 1500X,unpriced,not_yet_researched,low
+CAND_CPU_005,AMD Ryzen 5 1600,cpu,AMD,Ryzen 5 1600,unpriced,not_yet_researched,low
+CAND_CPU_006,AMD Ryzen 5 1600X,cpu,AMD,Ryzen 5 1600X,unpriced,not_yet_researched,low
+CAND_CPU_013,AMD Ryzen 5 2600X,cpu,AMD,Ryzen 5 2600X,unpriced,not_yet_researched,low
+CAND_CPU_015,AMD Ryzen 7 2700X,cpu,AMD,Ryzen 7 2700X,unpriced,not_yet_researched,low
+CAND_CPU_019,AMD Ryzen 5 3400G,cpu,AMD,Ryzen 5 3400G,unpriced,not_yet_researched,low
+CAND_CPU_022,AMD Ryzen 5 3600X,cpu,AMD,Ryzen 5 3600X,unpriced,not_yet_researched,low
+CAND_CPU_027,AMD Ryzen 3 4100,cpu,AMD,Ryzen 3 4100,unpriced,not_yet_researched,low
+CAND_CPU_030,AMD Ryzen 5 4600G,cpu,AMD,Ryzen 5 4600G,unpriced,not_yet_researched,low
+CAND_CPU_033,AMD Ryzen 9 5950X,cpu,AMD,Ryzen 9 5950X,unpriced,not_yet_researched,low
+CAND_CPU_034,AMD Ryzen 9 7900X3D,cpu,AMD,Ryzen 9 7900X3D,unpriced,not_yet_researched,low
+CAND_CPU_035,AMD Ryzen 3 8300G,cpu,AMD,Ryzen 3 8300G,unpriced,not_yet_researched,low
+CAND_CPU_037,AMD Ryzen Threadripper 1950X,cpu,AMD,Ryzen Threadripper 1950X,unpriced,not_yet_researched,low
+CAND_CPU_046,Intel Core i3-8100,cpu,Intel,Core i3-8100,unpriced,not_yet_researched,low
+CAND_CPU_048,Intel Core i5-8500,cpu,Intel,Core i5-8500,unpriced,not_yet_researched,low
+CAND_CPU_050,Intel Core i7-8700,cpu,Intel,Core i7-8700,unpriced,not_yet_researched,low
+CAND_CPU_052,Intel Core i3-9100,cpu,Intel,Core i3-9100,unpriced,not_yet_researched,low
+CAND_CPU_054,Intel Core i5-9400,cpu,Intel,Core i5-9400,unpriced,not_yet_researched,low
+CAND_CPU_055,Intel Core i5-9400F,cpu,Intel,Core i5-9400F,unpriced,not_yet_researched,low
+CAND_CPU_057,Intel Core i7-9700,cpu,Intel,Core i7-9700,unpriced,not_yet_researched,low
+CAND_CPU_061,Intel Core i9-9900K,cpu,Intel,Core i9-9900K,unpriced,not_yet_researched,low
+CAND_CPU_062,Intel Core i9-9900KS,cpu,Intel,Core i9-9900KS,unpriced,not_yet_researched,low
+CAND_CPU_063,Intel Celeron G5905,cpu,Intel,Celeron G5905,unpriced,not_yet_researched,low
+CAND_CPU_069,Intel Core i5-10400F,cpu,Intel,Core i5-10400F,unpriced,not_yet_researched,low
+CAND_CPU_077,Intel Core i9-10900F,cpu,Intel,Core i9-10900F,unpriced,not_yet_researched,low
+CAND_CPU_079,Intel Core i5-11400,cpu,Intel,Core i5-11400,unpriced,not_yet_researched,low
+CAND_CPU_080,Intel Core i5-11400F,cpu,Intel,Core i5-11400F,unpriced,not_yet_researched,low
+CAND_CPU_082,Intel Core i5-11600K,cpu,Intel,Core i5-11600K,unpriced,not_yet_researched,low
+CAND_CPU_084,Intel Core i7-11700F,cpu,Intel,Core i7-11700F,unpriced,not_yet_researched,low
+CAND_CPU_085,Intel Core i7-11700K,cpu,Intel,Core i7-11700K,unpriced,not_yet_researched,low
+CAND_CPU_089,Intel Core i9-11900KF,cpu,Intel,Core i9-11900KF,unpriced,not_yet_researched,low
+CAND_CPU_090,Intel Pentium Gold G7400,cpu,Intel,Pentium Gold G7400,unpriced,not_yet_researched,low
+CAND_CPU_092,Intel Core i3-12100,cpu,Intel,Core i3-12100,unpriced,not_yet_researched,low
+CAND_CPU_093,Intel Core i5-12400,cpu,Intel,Core i5-12400,unpriced,not_yet_researched,low
+CAND_CPU_096,Intel Core i9-12900KF,cpu,Intel,Core i9-12900KF,unpriced,not_yet_researched,low
+CAND_CPU_098,Intel Core i3-13100,cpu,Intel,Core i3-13100,unpriced,not_yet_researched,low
+CAND_CPU_106,Intel Core i9-13900KS,cpu,Intel,Core i9-13900KS,unpriced,not_yet_researched,low
+CAND_CPU_108,Intel Core i3-14100F,cpu,Intel,Core i3-14100F,unpriced,not_yet_researched,low
+CAND_CPU_109,Intel Core i5-14400,cpu,Intel,Core i5-14400,unpriced,not_yet_researched,low
+CAND_CPU_110,Intel Core i5-14500,cpu,Intel,Core i5-14500,unpriced,not_yet_researched,low
+CAND_CPU_113,Intel Core Ultra 7 265,cpu,Intel,Core Ultra 7 265,unpriced,not_yet_researched,high
+CAND_GPU_001,NVIDIA GeForce GTX 960 2GB,gpu,NVIDIA,GeForce GTX 960 2GB,unpriced,not_yet_researched,low
+CAND_GPU_005,NVIDIA GeForce GTX 1050 2GB,gpu,NVIDIA,GeForce GTX 1050 2GB,unpriced,not_yet_researched,low
+CAND_GPU_008,NVIDIA GeForce GTX 1060 6GB,gpu,NVIDIA,GeForce GTX 1060 6GB,unpriced,not_yet_researched,low
+CAND_GPU_010,NVIDIA GeForce GTX 1070 Ti 8GB,gpu,NVIDIA,GeForce GTX 1070 Ti 8GB,unpriced,not_yet_researched,low
+CAND_GPU_012,NVIDIA GeForce GTX 1080 Ti 11GB,gpu,NVIDIA,GeForce GTX 1080 Ti 11GB,unpriced,not_yet_researched,low
+CAND_GPU_019,NVIDIA GeForce RTX 2060 6GB,gpu,NVIDIA,GeForce RTX 2060 6GB,unpriced,not_yet_researched,low
+CAND_GPU_021,NVIDIA GeForce RTX 2060 SUPER 8GB,gpu,NVIDIA,GeForce RTX 2060 SUPER 8GB,unpriced,not_yet_researched,low
+CAND_GPU_022,NVIDIA GeForce RTX 2070 8GB,gpu,NVIDIA,GeForce RTX 2070 8GB,unpriced,not_yet_researched,low
+CAND_GPU_023,NVIDIA GeForce RTX 2070 SUPER 8GB,gpu,NVIDIA,GeForce RTX 2070 SUPER 8GB,unpriced,not_yet_researched,low
+CAND_GPU_026,NVIDIA GeForce RTX 2080 Ti 11GB,gpu,NVIDIA,GeForce RTX 2080 Ti 11GB,unpriced,not_yet_researched,low
+CAND_GPU_027,NVIDIA NVIDIA TITAN RTX 24GB,gpu,NVIDIA,NVIDIA TITAN RTX 24GB,unpriced,not_yet_researched,low
+CAND_GPU_030,NVIDIA GeForce RTX 3080 12GB,gpu,NVIDIA,GeForce RTX 3080 12GB,unpriced,not_yet_researched,low
+CAND_GPU_034,NVIDIA GeForce RTX 4080 16GB,gpu,NVIDIA,GeForce RTX 4080 16GB,unpriced,not_yet_researched,low
+CAND_GPU_035,NVIDIA GeForce RTX 4090 24GB,gpu,NVIDIA,GeForce RTX 4090 24GB,unpriced,not_yet_researched,low
+CAND_GPU_037,NVIDIA NVIDIA RTX 4500 Ada Generation 24GB,gpu,NVIDIA,NVIDIA RTX 4500 Ada Generation 24GB,unpriced,not_yet_researched,low
+CAND_GPU_038,NVIDIA NVIDIA RTX 5000 Ada Generation 32GB,gpu,NVIDIA,NVIDIA RTX 5000 Ada Generation 32GB,unpriced,not_yet_researched,low
+CAND_GPU_039,NVIDIA NVIDIA RTX 6000 Ada Generation 48GB,gpu,NVIDIA,NVIDIA RTX 6000 Ada Generation 48GB,unpriced,not_yet_researched,low
+CAND_GPU_041,AMD Radeon RX 470 4GB,gpu,AMD,Radeon RX 470 4GB,unpriced,not_yet_researched,low
+CAND_GPU_046,AMD Radeon RX 570 8GB,gpu,AMD,Radeon RX 570 8GB,unpriced,not_yet_researched,low
+CAND_GPU_048,AMD Radeon RX 590 8GB,gpu,AMD,Radeon RX 590 8GB,unpriced,not_yet_researched,low
+CAND_GPU_053,AMD Radeon RX 5500 XT 8GB,gpu,AMD,Radeon RX 5500 XT 8GB,unpriced,not_yet_researched,low
+CAND_GPU_058,AMD Radeon RX 6500 XT 4GB,gpu,AMD,Radeon RX 6500 XT 4GB,unpriced,not_yet_researched,low
+CAND_GPU_063,AMD Radeon RX 6900 XT 16GB,gpu,AMD,Radeon RX 6900 XT 16GB,unpriced,not_yet_researched,low
+CAND_GPU_064,AMD Radeon RX 6950 XT 16GB,gpu,AMD,Radeon RX 6950 XT 16GB,unpriced,not_yet_researched,low
+CAND_GPU_065,AMD Radeon RX 7900 XT 20GB,gpu,AMD,Radeon RX 7900 XT 20GB,unpriced,not_yet_researched,low
+CAND_GPU_066,AMD Radeon PRO W7800 32GB,gpu,AMD,Radeon PRO W7800 32GB,unpriced,not_yet_researched,high
+CAND_GPU_067,AMD Radeon PRO W7900 48GB,gpu,AMD,Radeon PRO W7900 48GB,unpriced,not_yet_researched,low
+CAND_GPU_068,Intel Arc A310 4GB,gpu,Intel,Arc A310 4GB,unpriced,not_yet_researched,low
+CAND_GPU_074,Intel Arc Pro A40 6GB,gpu,Intel,Arc Pro A40 6GB,unpriced,not_yet_researched,low
+CAND_GPU_076,ASUS ROG Strix GeForce RTX 3080 OC Edition 10GB,gpu,ASUS,ROG Strix GeForce RTX 3080 OC Edition 10GB,unpriced,not_yet_researched,low
+CAND_GPU_080,ASUS TUF Gaming GeForce RTX 4090 OG OC 24GB,gpu,ASUS,TUF Gaming GeForce RTX 4090 OG OC 24GB,unpriced,not_yet_researched,low
+CAND_GPU_081,ASUS TUF Gaming Radeon RX 7900 XT OC Edition 20GB,gpu,ASUS,TUF Gaming Radeon RX 7900 XT OC Edition 20GB,unpriced,not_yet_researched,low
+CAND_GPU_082,MSI GeForce RTX 3070 Ti GAMING X TRIO 8G,gpu,MSI,GeForce RTX 3070 Ti GAMING X TRIO 8G,unpriced,not_yet_researched,low
+CAND_GPU_088,MSI GeForce RTX 4090 GAMING X TRIO 24G,gpu,MSI,GeForce RTX 4090 GAMING X TRIO 24G,unpriced,not_yet_researched,low
+CAND_GPU_089,Gigabyte GeForce RTX 3070 Ti EAGLE OC 8G,gpu,Gigabyte,GeForce RTX 3070 Ti EAGLE OC 8G,unpriced,not_yet_researched,low
+CAND_GPU_098,Sapphire Radeon RX 6700 XT NITRO+ 12GB,gpu,Sapphire,Radeon RX 6700 XT NITRO+ 12GB,unpriced,not_yet_researched,low
+CAND_GPU_101,Sapphire Radeon RX 6900 XT NITRO+ SE 16GB,gpu,Sapphire,Radeon RX 6900 XT NITRO+ SE 16GB,unpriced,not_yet_researched,low
+CAND_GPU_102,Sapphire Radeon RX 7900 XT PULSE 20GB,gpu,Sapphire,Radeon RX 7900 XT PULSE 20GB,unpriced,not_yet_researched,low
+CAND_GPU_106,PowerColor Red Devil Radeon RX 6800 XT 16GB,gpu,PowerColor,Red Devil Radeon RX 6800 XT 16GB,unpriced,not_yet_researched,low
+CAND_GPU_111,XFX Speedster MERC 319 Radeon RX 6800 XT Black 16GB,gpu,XFX,Speedster MERC 319 Radeon RX 6800 XT Black 16GB,unpriced,not_yet_researched,low
+CAND_GPU_112,XFX Speedster MERC 319 Radeon RX 6900 XT Black 16GB,gpu,XFX,Speedster MERC 319 Radeon RX 6900 XT Black 16GB,unpriced,not_yet_researched,low
+CAND_GPU_115,Zotac GAMING GeForce RTX 3080 Trinity OC 10GB,gpu,Zotac,GAMING GeForce RTX 3080 Trinity OC 10GB,unpriced,not_yet_researched,low
+CAND_GPU_116,Zotac GAMING GeForce RTX 3080 Ti Trinity 12GB,gpu,Zotac,GAMING GeForce RTX 3080 Ti Trinity 12GB,unpriced,not_yet_researched,low
+CAND_GPU_119,Zotac GAMING GeForce RTX 4090 Trinity 24GB,gpu,Zotac,GAMING GeForce RTX 4090 Trinity 24GB,unpriced,not_yet_researched,low
+CAND_GPU_122,PNY GeForce RTX 4090 24GB XLR8 Gaming VERTO EPIC-X RGB,gpu,PNY,GeForce RTX 4090 24GB XLR8 Gaming VERTO EPIC-X RGB,unpriced,not_yet_researched,low
+CAND_GPU_123,ASRock Intel Arc A580 Challenger D 8GB OC,gpu,ASRock,Intel Arc A580 Challenger D 8GB OC,unpriced,not_yet_researched,low
+CAND_GPU_127,ASRock Radeon RX 7900 XT Phantom Gaming 20GB OC,gpu,ASRock,Radeon RX 7900 XT Phantom Gaming 20GB OC,unpriced,not_yet_researched,low
+CAND_GPU_131,AMD Radeon RX 560 2GB,gpu,AMD,Radeon RX 560 2GB,unpriced,not_yet_researched,low
+CAND_GPU_135,NVIDIA GeForce RTX 3070 Founders Edition 8GB,gpu,NVIDIA,GeForce RTX 3070 Founders Edition 8GB,unpriced,not_yet_researched,low
+CAND_GPU_136,NVIDIA GeForce RTX 4070 Founders Edition 12GB,gpu,NVIDIA,GeForce RTX 4070 Founders Edition 12GB,unpriced,not_yet_researched,low
+CAND_GPU_141,AMD Radeon RX 7900 XTX 24GB Reference,gpu,AMD,Radeon RX 7900 XTX 24GB Reference,unpriced,not_yet_researched,low
+CAND_GPU_144,Intel Arc B580 Limited Edition 12GB,gpu,Intel,Arc B580 Limited Edition 12GB,unpriced,not_yet_researched,low
+CAND_MB_002,ASRock A320M-HDV R4.0,motherboard,ASRock,A320M-HDV R4.0,unpriced,not_yet_researched,medium
+CAND_MB_003,Gigabyte GA-A320M-S2H,motherboard,Gigabyte,GA-A320M-S2H,unpriced,not_yet_researched,medium
+CAND_MB_004,MSI A320M-A PRO,motherboard,MSI,A320M-A PRO,unpriced,not_yet_researched,medium
+CAND_MB_006,MSI B350 TOMAHAWK,motherboard,MSI,B350 TOMAHAWK,unpriced,not_yet_researched,medium
+CAND_MB_010,ASRock X370 Taichi,motherboard,ASRock,X370 Taichi,unpriced,not_yet_researched,medium
+CAND_MB_015,Gigabyte B450 AORUS Elite V2,motherboard,Gigabyte,B450 AORUS Elite V2,unpriced,not_yet_researched,medium
+CAND_MB_017,ASUS Prime X470-Pro,motherboard,ASUS,Prime X470-Pro,unpriced,not_yet_researched,medium
+CAND_MB_019,ASRock X470 Master SLI/ac,motherboard,ASRock,X470 Master SLI/ac,unpriced,not_yet_researched,medium
+CAND_MB_021,ASUS ROG Crosshair X670E Hero,motherboard,ASUS,ROG Crosshair X670E Hero,unpriced,not_yet_researched,medium
+CAND_MB_023,Gigabyte X670E AORUS Master,motherboard,Gigabyte,X670E AORUS Master,unpriced,not_yet_researched,medium
+CAND_MB_024,ASRock X670E Steel Legend,motherboard,ASRock,X670E Steel Legend,unpriced,not_yet_researched,medium
+CAND_MB_026,ASUS Prime B840-PLUS,motherboard,ASUS,Prime B840-PLUS,unpriced,not_yet_researched,medium
+CAND_MB_030,ASRock H310CM-HDV,motherboard,ASRock,H310CM-HDV,unpriced,not_yet_researched,medium
+CAND_MB_031,ASUS ROG Strix B360-F Gaming,motherboard,ASUS,ROG Strix B360-F Gaming,unpriced,not_yet_researched,medium
+CAND_MB_032,MSI B360 GAMING PLUS,motherboard,MSI,B360 GAMING PLUS,unpriced,not_yet_researched,medium
+CAND_MB_038,ASUS ROG Maximus XI Hero (Wi-Fi),motherboard,ASUS,ROG Maximus XI Hero (Wi-Fi),unpriced,not_yet_researched,medium
+CAND_MB_046,ASUS ROG Maximus XII Hero (Wi-Fi),motherboard,ASUS,ROG Maximus XII Hero (Wi-Fi),unpriced,not_yet_researched,medium
+CAND_MB_048,Gigabyte Z490 AORUS Elite AC,motherboard,Gigabyte,Z490 AORUS Elite AC,unpriced,not_yet_researched,medium
+CAND_MB_049,ASRock Z490 Extreme4,motherboard,ASRock,Z490 Extreme4,unpriced,not_yet_researched,medium
+CAND_MB_051,MSI H510M-A PRO,motherboard,MSI,H510M-A PRO,unpriced,not_yet_researched,medium
+CAND_MB_052,ASUS TUF Gaming B560-PLUS WIFI,motherboard,ASUS,TUF Gaming B560-PLUS WIFI,unpriced,not_yet_researched,medium
+CAND_MB_053,ASUS TUF Gaming B660-PLUS WIFI D4,motherboard,ASUS,TUF Gaming B660-PLUS WIFI D4,unpriced,not_yet_researched,medium
+CAND_MB_054,MSI MAG B660M MORTAR WIFI DDR4,motherboard,MSI,MAG B660M MORTAR WIFI DDR4,unpriced,not_yet_researched,medium
+CAND_MB_058,Gigabyte Z690 AORUS Elite AX,motherboard,Gigabyte,Z690 AORUS Elite AX,unpriced,not_yet_researched,medium
+CAND_MB_059,ASRock Z690 Extreme,motherboard,ASRock,Z690 Extreme,unpriced,not_yet_researched,medium
+CAND_MB_061,MSI MAG B760 TOMAHAWK WIFI,motherboard,MSI,MAG B760 TOMAHAWK WIFI,unpriced,not_yet_researched,medium
+CAND_MB_062,Gigabyte B760 AORUS Elite AX,motherboard,Gigabyte,B760 AORUS Elite AX,unpriced,not_yet_researched,medium
+CAND_MB_065,MSI MPG Z790 CARBON WIFI,motherboard,MSI,MPG Z790 CARBON WIFI,unpriced,not_yet_researched,medium
+CAND_MB_067,ASUS ROG Strix Z890-E Gaming WiFi,motherboard,ASUS,ROG Strix Z890-E Gaming WiFi,unpriced,not_yet_researched,medium
+CAND_MB_070,MSI MPG Z890 CARBON WIFI,motherboard,MSI,MPG Z890 CARBON WIFI,unpriced,not_yet_researched,medium
+CAND_MB_075,ASRock Z890 Taichi,motherboard,ASRock,Z890 Taichi,unpriced,not_yet_researched,medium
+CAND_MB_077,MSI Creator TRX40,motherboard,MSI,Creator TRX40,unpriced,not_yet_researched,medium
+CAND_MB_078,ASUS Pro WS TRX50-SAGE WIFI,motherboard,ASUS,Pro WS TRX50-SAGE WIFI,unpriced,not_yet_researched,medium
+CAND_MB_079,ASRock TRX50 WS,motherboard,ASRock,TRX50 WS,unpriced,not_yet_researched,medium
+CAND_MB_082,Gigabyte B550I AORUS PRO AX,motherboard,Gigabyte,B550I AORUS PRO AX,unpriced,not_yet_researched,medium
+CAND_RAM_003,Corsair Vengeance 8GB (2x4GB) DDR3-1600 CL9 Black,ram,Corsair,Vengeance 8GB (2x4GB) DDR3-1600 CL9 Black,unpriced,not_yet_researched,medium
+CAND_RAM_007,G.Skill Ripjaws X 8GB (2x4GB) DDR3-1600 CL9 Red,ram,G.Skill,Ripjaws X 8GB (2x4GB) DDR3-1600 CL9 Red,unpriced,not_yet_researched,medium
+CAND_RAM_008,G.Skill Ripjaws X 16GB (2x8GB) DDR3-1600 CL9 Blue,ram,G.Skill,Ripjaws X 16GB (2x8GB) DDR3-1600 CL9 Blue,unpriced,not_yet_researched,medium
+CAND_RAM_012,Crucial Ballistix Sport XT 16GB (2x8GB) DDR3-1866 CL10,ram,Crucial,Ballistix Sport XT 16GB (2x8GB) DDR3-1866 CL10,unpriced,not_yet_researched,medium
+CAND_RAM_017,Corsair Vengeance LPX 8GB (1x8GB) DDR4-2666 CL16 Black,ram,Corsair,Vengeance LPX 8GB (1x8GB) DDR4-2666 CL16 Black,unpriced,not_yet_researched,medium
+CAND_RAM_018,Corsair Vengeance LPX 8GB (1x8GB) DDR4-3200 CL16 Black,ram,Corsair,Vengeance LPX 8GB (1x8GB) DDR4-3200 CL16 Black,unpriced,not_yet_researched,medium
+CAND_RAM_019,Corsair Vengeance LPX 16GB (2x8GB) DDR4-3000 CL15 Black,ram,Corsair,Vengeance LPX 16GB (2x8GB) DDR4-3000 CL15 Black,unpriced,not_yet_researched,medium
+CAND_RAM_021,Corsair Vengeance LPX 16GB (2x8GB) DDR4-3600 CL18 Black,ram,Corsair,Vengeance LPX 16GB (2x8GB) DDR4-3600 CL18 Black,unpriced,not_yet_researched,medium
+CAND_RAM_027,Corsair Vengeance LPX 64GB (2x32GB) DDR4-3200 CL16 Black,ram,Corsair,Vengeance LPX 64GB (2x32GB) DDR4-3200 CL16 Black,unpriced,not_yet_researched,medium
+CAND_RAM_028,Corsair Vengeance LPX 64GB (2x32GB) DDR4-3600 CL18 Black,ram,Corsair,Vengeance LPX 64GB (2x32GB) DDR4-3600 CL18 Black,unpriced,not_yet_researched,medium
+CAND_RAM_030,G.Skill Ripjaws V 8GB (1x8GB) DDR4-2666 CL19 Red,ram,G.Skill,Ripjaws V 8GB (1x8GB) DDR4-2666 CL19 Red,unpriced,not_yet_researched,medium
+CAND_RAM_033,G.Skill Trident Z RGB 16GB (2x8GB) DDR4-3200 CL16,ram,G.Skill,Trident Z RGB 16GB (2x8GB) DDR4-3200 CL16,unpriced,not_yet_researched,medium
+CAND_RAM_034,G.Skill Trident Z RGB 16GB (2x8GB) DDR4-3600 CL16,ram,G.Skill,Trident Z RGB 16GB (2x8GB) DDR4-3600 CL16,unpriced,not_yet_researched,medium
+CAND_RAM_036,G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16 Black,ram,G.Skill,Ripjaws V 32GB (2x16GB) DDR4-3200 CL16 Black,unpriced,not_yet_researched,medium
+CAND_RAM_037,G.Skill Ripjaws V 32GB (2x16GB) DDR4-3600 CL16 Black,ram,G.Skill,Ripjaws V 32GB (2x16GB) DDR4-3600 CL16 Black,unpriced,not_yet_researched,medium
+CAND_RAM_042,Kingston FURY Beast 8GB (1x8GB) DDR4-2666 CL16,ram,Kingston,FURY Beast 8GB (1x8GB) DDR4-2666 CL16,unpriced,not_yet_researched,medium
+CAND_RAM_046,Kingston FURY Beast 16GB (2x8GB) DDR4-3600 CL17,ram,Kingston,FURY Beast 16GB (2x8GB) DDR4-3600 CL17,unpriced,not_yet_researched,medium
+CAND_RAM_048,Kingston FURY Beast 32GB (2x16GB) DDR4-3200 CL16,ram,Kingston,FURY Beast 32GB (2x16GB) DDR4-3200 CL16,unpriced,not_yet_researched,medium
+CAND_RAM_049,Kingston FURY Beast 32GB (2x16GB) DDR4-3600 CL18,ram,Kingston,FURY Beast 32GB (2x16GB) DDR4-3600 CL18,unpriced,not_yet_researched,medium
+CAND_RAM_050,Kingston FURY Beast 64GB (2x32GB) DDR4-3200 CL16,ram,Kingston,FURY Beast 64GB (2x32GB) DDR4-3200 CL16,unpriced,not_yet_researched,medium
+CAND_RAM_052,Crucial Pro 32GB (2x16GB) DDR4-3200 CL22 Black,ram,Crucial,Pro 32GB (2x16GB) DDR4-3200 CL22 Black,unpriced,not_yet_researched,medium
+CAND_RAM_053,Crucial Pro 64GB (2x32GB) DDR4-3200 CL22 Black,ram,Crucial,Pro 64GB (2x32GB) DDR4-3200 CL22 Black,unpriced,not_yet_researched,medium
+CAND_RAM_056,TeamGroup T-Force Vulcan Z 32GB (2x16GB) DDR4-3200 CL16 Red,ram,TeamGroup,T-Force Vulcan Z 32GB (2x16GB) DDR4-3200 CL16 Red,unpriced,not_yet_researched,medium
+CAND_RAM_057,TeamGroup T-Force Delta RGB 16GB (2x8GB) DDR4-3600 CL18 Black,ram,TeamGroup,T-Force Delta RGB 16GB (2x8GB) DDR4-3600 CL18 Black,unpriced,not_yet_researched,medium
+CAND_RAM_060,ADATA XPG Spectrix D50 16GB (2x8GB) DDR4-3200 CL16 White,ram,ADATA,XPG Spectrix D50 16GB (2x8GB) DDR4-3200 CL16 White,unpriced,not_yet_researched,medium
+CAND_RAM_066,Corsair Vengeance 32GB (2x16GB) DDR5-5600 CL36 Black,ram,Corsair,Vengeance 32GB (2x16GB) DDR5-5600 CL36 Black,unpriced,not_yet_researched,medium
+CAND_RAM_067,Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30 Black,ram,Corsair,Vengeance 32GB (2x16GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_RAM_075,Corsair Vengeance 96GB (2x48GB) DDR5-5600 CL40 Black,ram,Corsair,Vengeance 96GB (2x48GB) DDR5-5600 CL40 Black,unpriced,not_yet_researched,medium
+CAND_RAM_078,G.Skill Ripjaws S5 32GB (2x16GB) DDR5-5600 CL36 Black,ram,G.Skill,Ripjaws S5 32GB (2x16GB) DDR5-5600 CL36 Black,unpriced,not_yet_researched,medium
+CAND_RAM_080,G.Skill Trident Z5 RGB 32GB (2x16GB) DDR5-6000 CL30 Black,ram,G.Skill,Trident Z5 RGB 32GB (2x16GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_RAM_083,G.Skill Trident Z5 RGB 32GB (2x16GB) DDR5-7200 CL34 Silver,ram,G.Skill,Trident Z5 RGB 32GB (2x16GB) DDR5-7200 CL34 Silver,unpriced,not_yet_researched,medium
+CAND_RAM_088,G.Skill Trident Z5 Neo RGB 64GB (2x32GB) DDR5-6000 CL30 Black,ram,G.Skill,Trident Z5 Neo RGB 64GB (2x32GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_RAM_090,G.Skill Ripjaws S5 96GB (2x48GB) DDR5-5600 CL40 Black,ram,G.Skill,Ripjaws S5 96GB (2x48GB) DDR5-5600 CL40 Black,unpriced,not_yet_researched,medium
+CAND_RAM_091,Kingston FURY Beast 16GB (1x16GB) DDR5-5200 CL40,ram,Kingston,FURY Beast 16GB (1x16GB) DDR5-5200 CL40,unpriced,not_yet_researched,medium
+CAND_RAM_093,Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30 Black,ram,Kingston,FURY Beast 32GB (2x16GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_RAM_094,Kingston FURY Beast RGB 32GB (2x16GB) DDR5-6000 CL30 Black,ram,Kingston,FURY Beast RGB 32GB (2x16GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_RAM_095,Kingston FURY Renegade 32GB (2x16GB) DDR5-6400 CL32 Silver,ram,Kingston,FURY Renegade 32GB (2x16GB) DDR5-6400 CL32 Silver,unpriced,not_yet_researched,medium
+CAND_RAM_098,Kingston FURY Renegade Pro 64GB (4x16GB) DDR5-6000 CL32 ECC R-DIMM,ram,Kingston,FURY Renegade Pro 64GB (4x16GB) DDR5-6000 CL32 ECC R-DIMM,unpriced,not_yet_researched,medium
+CAND_RAM_099,Crucial Pro 32GB (2x16GB) DDR5-5600 CL46 Black,ram,Crucial,Pro 32GB (2x16GB) DDR5-5600 CL46 Black,unpriced,not_yet_researched,medium
+CAND_RAM_103,TeamGroup T-Force Delta RGB 32GB (2x16GB) DDR5-6000 CL30 Black,ram,TeamGroup,T-Force Delta RGB 32GB (2x16GB) DDR5-6000 CL30 Black,unpriced,not_yet_researched,medium
+CAND_STORAGE_001,Crucial MX500 250GB 2.5-Inch SATA SSD,storage,Crucial,MX500 250GB 2.5-Inch SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_007,Samsung 870 EVO 500GB 2.5-Inch SATA SSD,storage,Samsung,870 EVO 500GB 2.5-Inch SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_011,Samsung 870 QVO 2TB 2.5-Inch SATA SSD,storage,Samsung,870 QVO 2TB 2.5-Inch SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_012,Samsung 870 QVO 4TB 2.5-Inch SATA SSD,storage,Samsung,870 QVO 4TB 2.5-Inch SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_016,Kingston A400 960GB 2.5-Inch SATA SSD,storage,Kingston,A400 960GB 2.5-Inch SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_020,Kingston A400 240GB M.2 2280 SATA SSD,storage,Kingston,A400 240GB M.2 2280 SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_021,Kingston A400 480GB M.2 2280 SATA SSD,storage,Kingston,A400 480GB M.2 2280 SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_022,TeamGroup MS30 512GB M.2 2280 SATA SSD,storage,TeamGroup,MS30 512GB M.2 2280 SATA SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_023,Samsung 970 EVO Plus 250GB NVMe M.2 SSD,storage,Samsung,970 EVO Plus 250GB NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_024,Samsung 970 EVO Plus 500GB NVMe M.2 SSD,storage,Samsung,970 EVO Plus 500GB NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_025,Samsung 970 EVO Plus 1TB NVMe M.2 SSD,storage,Samsung,970 EVO Plus 1TB NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_029,Western Digital WD Blue SN570 1TB NVMe M.2 SSD,storage,Western Digital,WD Blue SN570 1TB NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_031,Crucial P3 500GB PCIe Gen3 NVMe M.2 SSD,storage,Crucial,P3 500GB PCIe Gen3 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_032,Crucial P3 1TB PCIe Gen3 NVMe M.2 SSD,storage,Crucial,P3 1TB PCIe Gen3 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_034,Crucial P3 4TB PCIe Gen3 NVMe M.2 SSD,storage,Crucial,P3 4TB PCIe Gen3 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_037,Kingston NV1 2TB PCIe Gen3 NVMe M.2 SSD,storage,Kingston,NV1 2TB PCIe Gen3 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_038,TeamGroup MP33 256GB PCIe Gen3 NVMe M.2 SSD,storage,TeamGroup,MP33 256GB PCIe Gen3 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_041,Western Digital WD Black SN770 250GB PCIe Gen4 NVMe M.2 SSD,storage,Western Digital,WD Black SN770 250GB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_042,Western Digital WD Black SN770 500GB PCIe Gen4 NVMe M.2 SSD,storage,Western Digital,WD Black SN770 500GB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_052,Crucial T500 1TB PCIe Gen4 NVMe M.2 SSD,storage,Crucial,T500 1TB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_060,Kingston FURY Renegade 2TB PCIe Gen4 NVMe M.2 SSD,storage,Kingston,FURY Renegade 2TB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_061,Kingston FURY Renegade 4TB PCIe Gen4 NVMe M.2 SSD,storage,Kingston,FURY Renegade 4TB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_064,SK hynix Platinum P41 2TB PCIe Gen4 NVMe M.2 SSD,storage,SK hynix,Platinum P41 2TB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_065,Solidigm P44 Pro 512GB PCIe Gen4 NVMe M.2 SSD,storage,Solidigm,P44 Pro 512GB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_066,Solidigm P44 Pro 1TB PCIe Gen4 NVMe M.2 SSD,storage,Solidigm,P44 Pro 1TB PCIe Gen4 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_074,Crucial T705 1TB PCIe Gen5 NVMe M.2 SSD,storage,Crucial,T705 1TB PCIe Gen5 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_078,Corsair MP700 2TB PCIe Gen5 NVMe M.2 SSD,storage,Corsair,MP700 2TB PCIe Gen5 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_083,TeamGroup T-Force Cardea Z540 2TB PCIe Gen5 NVMe M.2 SSD,storage,TeamGroup,T-Force Cardea Z540 2TB PCIe Gen5 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_084,TeamGroup T-Force Cardea Z540 4TB PCIe Gen5 NVMe M.2 SSD,storage,TeamGroup,T-Force Cardea Z540 4TB PCIe Gen5 NVMe M.2 SSD,unpriced,not_yet_researched,medium
+CAND_STORAGE_087,Seagate BarraCuda 2TB 3.5-Inch 7200 RPM 256MB Cache HDD,storage,Seagate,BarraCuda 2TB 3.5-Inch 7200 RPM 256MB Cache HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_088,Seagate BarraCuda 4TB 3.5-Inch 5400 RPM 256MB Cache HDD,storage,Seagate,BarraCuda 4TB 3.5-Inch 5400 RPM 256MB Cache HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_089,Seagate BarraCuda 6TB 3.5-Inch 5400 RPM 256MB Cache HDD,storage,Seagate,BarraCuda 6TB 3.5-Inch 5400 RPM 256MB Cache HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_093,Western Digital WD Blue 3TB 3.5-Inch 5400 RPM 64MB Cache HDD,storage,Western Digital,WD Blue 3TB 3.5-Inch 5400 RPM 64MB Cache HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_097,Western Digital WD Black 1TB 3.5-Inch 7200 RPM 64MB Cache Performance HDD,storage,Western Digital,WD Black 1TB 3.5-Inch 7200 RPM 64MB Cache Performance HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_098,Western Digital WD Black 2TB 3.5-Inch 7200 RPM 64MB Cache Performance HDD,storage,Western Digital,WD Black 2TB 3.5-Inch 7200 RPM 64MB Cache Performance HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_099,Western Digital WD Black 4TB 3.5-Inch 7200 RPM 256MB Cache Performance HDD,storage,Western Digital,WD Black 4TB 3.5-Inch 7200 RPM 256MB Cache Performance HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_101,Western Digital WD Black 8TB 3.5-Inch 7200 RPM 128MB Cache Performance HDD,storage,Western Digital,WD Black 8TB 3.5-Inch 7200 RPM 128MB Cache Performance HDD,unpriced,not_yet_researched,medium
+CAND_STORAGE_102,Western Digital WD Black 10TB 3.5-Inch 7200 RPM 256MB Cache Performance HDD,storage,Western Digital,WD Black 10TB 3.5-Inch 7200 RPM 256MB Cache Performance HDD,unpriced,not_yet_researched,medium
+CAND_PSU_003,Corsair CX550 550W 80 Plus Bronze ATX Power Supply,psu,Corsair,CX550 550W 80 Plus Bronze ATX Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_004,Corsair CX600 600W 80 Plus Bronze ATX Power Supply,psu,Corsair,CX600 600W 80 Plus Bronze ATX Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_006,Cooler Master MWE 500 White V2 230V 500W Power Supply,psu,Cooler Master,MWE 500 White V2 230V 500W Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_007,Cooler Master MWE 550 Bronze V2 550W Power Supply,psu,Cooler Master,MWE 550 Bronze V2 550W Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_008,Cooler Master MWE 600 White V2 600W Power Supply,psu,Cooler Master,MWE 600 White V2 600W Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_009,DeepCool PK450D 450W 80 Plus Bronze Power Supply,psu,DeepCool,PK450D 450W 80 Plus Bronze Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_011,DeepCool PK600D 600W 80 Plus Bronze Power Supply,psu,DeepCool,PK600D 600W 80 Plus Bronze Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_013,Thermaltake Smart 600W 80 Plus White Power Supply,psu,Thermaltake,Smart 600W 80 Plus White Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_017,MSI MAG A600DN 600W 80 Plus Standard Power Supply,psu,MSI,MAG A600DN 600W 80 Plus Standard Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_019,Corsair CX650 650W 80 Plus Bronze ATX Power Supply,psu,Corsair,CX650 650W 80 Plus Bronze ATX Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_020,Corsair CX750 750W 80 Plus Bronze ATX Power Supply,psu,Corsair,CX750 750W 80 Plus Bronze ATX Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_026,Cooler Master MWE 650 Bronze V2 650W Power Supply,psu,Cooler Master,MWE 650 Bronze V2 650W Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_028,Cooler Master GX III 750 Gold Fully Modular ATX 3.0 Power Supply,psu,Cooler Master,GX III 750 Gold Fully Modular ATX 3.0 Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_029,DeepCool PM650D 650W 80 Plus Gold Power Supply,psu,DeepCool,PM650D 650W 80 Plus Gold Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_030,DeepCool PM750D 750W 80 Plus Gold Power Supply,psu,DeepCool,PM750D 750W 80 Plus Gold Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_032,DeepCool PN750M 750W 80 Plus Gold ATX 3.1 Fully Modular Power Supply,psu,DeepCool,PN750M 750W 80 Plus Gold ATX 3.1 Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_033,Seasonic Focus GX-650 650W 80 Plus Gold Fully Modular Power Supply,psu,Seasonic,Focus GX-650 650W 80 Plus Gold Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_034,Seasonic Focus GX-750 750W 80 Plus Gold Fully Modular Power Supply,psu,Seasonic,Focus GX-750 750W 80 Plus Gold Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_037,be quiet! Pure Power 11 600W 80 Plus Gold Power Supply,psu,be quiet!,Pure Power 11 600W 80 Plus Gold Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_040,Thermaltake Toughpower GF A3 750W 80 Plus Gold ATX 3.0 Power Supply,psu,Thermaltake,Toughpower GF A3 750W 80 Plus Gold ATX 3.0 Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_042,Corsair RM850x Shift 850W 80 Plus Gold ATX 3.0 Side-Modular Power Supply,psu,Corsair,RM850x Shift 850W 80 Plus Gold ATX 3.0 Side-Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_049,Seasonic Vertex GX-1000 1000W 80 Plus Gold ATX 3.0 Power Supply,psu,Seasonic,Vertex GX-1000 1000W 80 Plus Gold ATX 3.0 Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_052,MSI MEG Ai1000P PCIE5 1000W 80 Plus Platinum Power Supply,psu,MSI,MEG Ai1000P PCIE5 1000W 80 Plus Platinum Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_053,ASUS TUF Gaming 850W Gold Fully Modular Power Supply,psu,ASUS,TUF Gaming 850W Gold Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_054,ASUS ROG Thor 1000W Platinum II Fully Modular Power Supply,psu,ASUS,ROG Thor 1000W Platinum II Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_055,be quiet! Straight Power 12 850W 80 Plus Platinum ATX 3.0 Modular Power Supply,psu,be quiet!,Straight Power 12 850W 80 Plus Platinum ATX 3.0 Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_060,DeepCool PX1000G 1000W 80 Plus Gold ATX 3.0 Fully Modular Power Supply,psu,DeepCool,PX1000G 1000W 80 Plus Gold ATX 3.0 Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_061,Corsair HX1200 1200W 80 Plus Platinum Fully Modular Power Supply,psu,Corsair,HX1200 1200W 80 Plus Platinum Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_062,Corsair AX1600i 1600W 80 Plus Titanium Digital Power Supply,psu,Corsair,AX1600i 1600W 80 Plus Titanium Digital Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_068,ASUS ROG Thor 1200W Platinum II Fully Modular Power Supply,psu,ASUS,ROG Thor 1200W Platinum II Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_071,be quiet! Dark Power Pro 13 1600W 80 Plus Titanium ATX 3.0 Power Supply,psu,be quiet!,Dark Power Pro 13 1600W 80 Plus Titanium ATX 3.0 Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_073,Corsair SF750 750W 80 Plus Platinum Fully Modular SFX Power Supply (Classic),psu,Corsair,SF750 750W 80 Plus Platinum Fully Modular SFX Power Supply (Classic),unpriced,not_yet_researched,medium
+CAND_PSU_074,Corsair SF750 750W 80 Plus Platinum ATX 3.1 Fully Modular SFX Power Supply (2024),psu,Corsair,SF750 750W 80 Plus Platinum ATX 3.1 Fully Modular SFX Power Supply (2024),unpriced,not_yet_researched,medium
+CAND_PSU_077,Cooler Master V650 SFX Gold 650W Fully Modular Power Supply,psu,Cooler Master,V650 SFX Gold 650W Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_078,Cooler Master V750 SFX Gold 750W Fully Modular Power Supply,psu,Cooler Master,V750 SFX Gold 750W Fully Modular Power Supply,unpriced,not_yet_researched,medium
+CAND_PSU_082,SilverStone SX700-PT 700W 80 Plus Platinum Modular SFX Power Supply,psu,SilverStone,SX700-PT 700W 80 Plus Platinum Modular SFX Power Supply,unpriced,not_yet_researched,medium
+CAND_CASE_001,Cooler Master MasterBox NR200P V2,case,Cooler Master,MasterBox NR200P V2,unpriced,not_yet_researched,low
+CAND_CASE_002,Lian Li A4-H2O (PCIe 4.0),case,Lian Li,A4-H2O (PCIe 4.0),unpriced,not_yet_researched,low
+CAND_CASE_003,SSUPD Meshlicious (PCIe 4.0),case,SSUPD,Meshlicious (PCIe 4.0),unpriced,not_yet_researched,low
+CAND_CASE_004,SSUPD Meshroom S V2,case,SSUPD,Meshroom S V2,unpriced,not_yet_researched,low
+CAND_CASE_006,Fractal Design Torrent Nano,case,Fractal Design,Torrent Nano,unpriced,not_yet_researched,low
+CAND_CASE_007,Fractal Design Era 2 (Silver),case,Fractal Design,Era 2 (Silver),unpriced,not_yet_researched,low
+CAND_CASE_008,NZXT H1 V2 (Matte Black),case,NZXT,H1 V2 (Matte Black),unpriced,not_yet_researched,low
+CAND_CASE_010,InWin Chopin MAX (Titanium Grey),case,InWin,Chopin MAX (Titanium Grey),unpriced,not_yet_researched,low
+CAND_CASE_012,ASUS Prime AP201 Tempered Glass (White),case,ASUS,Prime AP201 Tempered Glass (White),unpriced,not_yet_researched,low
+CAND_CASE_013,Lian Li Lancool 205M Mesh (Black),case,Lian Li,Lancool 205M Mesh (Black),unpriced,not_yet_researched,low
+CAND_CASE_015,DeepCool CH360 Digital (Black),case,DeepCool,CH360 Digital (Black),unpriced,not_yet_researched,low
+CAND_CASE_017,SilverStone FARA H1M (Black),case,SilverStone,FARA H1M (Black),unpriced,not_yet_researched,low
+CAND_CASE_021,Thermaltake Versa H18 Window,case,Thermaltake,Versa H18 Window,unpriced,not_yet_researched,low
+CAND_CASE_023,Corsair 4000D RGB AIRFLOW (Black),case,Corsair,4000D RGB AIRFLOW (Black),unpriced,not_yet_researched,low
+CAND_CASE_030,NZXT H7 Elite (2022 Black),case,NZXT,H7 Elite (2022 Black),unpriced,not_yet_researched,low
+CAND_CASE_032,Fractal Design Torrent Compact (Black RGB TG),case,Fractal Design,Torrent Compact (Black RGB TG),unpriced,not_yet_researched,low
+CAND_CASE_033,Fractal Design Focus 2 RGB (Black),case,Fractal Design,Focus 2 RGB (Black),unpriced,not_yet_researched,low
+CAND_CASE_034,Fractal Design Meshify 2 (Black Solid),case,Fractal Design,Meshify 2 (Black Solid),unpriced,not_yet_researched,low
+CAND_CASE_037,Lian Li LANCOOL 216 (Black),case,Lian Li,LANCOOL 216 (Black),unpriced,not_yet_researched,low
+CAND_CASE_038,Lian Li LANCOOL 216 RGB (White),case,Lian Li,LANCOOL 216 RGB (White),unpriced,not_yet_researched,low
+CAND_CASE_040,Lian Li LANCOOL III RGB (White),case,Lian Li,LANCOOL III RGB (White),unpriced,not_yet_researched,low
+CAND_CASE_041,Montech KING 95 PRO (Prussian Blue),case,Montech,KING 95 PRO (Prussian Blue),unpriced,not_yet_researched,low
+CAND_CASE_044,be quiet! Pure Base 500 FX (Black),case,be quiet!,Pure Base 500 FX (Black),unpriced,not_yet_researched,low
+CAND_CASE_045,be quiet! Shadow Base 800 FX (Black),case,be quiet!,Shadow Base 800 FX (Black),unpriced,not_yet_researched,low
+CAND_CASE_046,Phanteks Eclipse G360A (Satin Black),case,Phanteks,Eclipse G360A (Satin Black),unpriced,not_yet_researched,low
+CAND_CASE_048,Phanteks NV5 (Satin Black),case,Phanteks,NV5 (Satin Black),unpriced,not_yet_researched,low
+CAND_CASE_049,Phanteks NV5 MKII (Matte White),case,Phanteks,NV5 MKII (Matte White),unpriced,not_yet_researched,low
+CAND_CASE_051,Lian Li O11 Air Mini (Black),case,Lian Li,O11 Air Mini (Black),unpriced,not_yet_researched,low
+CAND_CASE_053,DeepCool CC560 ARGB V2 (White),case,DeepCool,CC560 ARGB V2 (White),unpriced,not_yet_researched,low
+CAND_CASE_056,Antec C8 Curved Glass (Black),case,Antec,C8 Curved Glass (Black),unpriced,not_yet_researched,low
+CAND_CASE_057,Antec C5 ARGB (White),case,Antec,C5 ARGB (White),unpriced,not_yet_researched,low
+CAND_CASE_058,Corsair 7000D AIRFLOW (Black),case,Corsair,7000D AIRFLOW (Black),unpriced,not_yet_researched,low
+CAND_CASE_061,Fractal Design Define 7 XL (Black Solid),case,Fractal Design,Define 7 XL (Black Solid),unpriced,not_yet_researched,low
+CAND_CASE_063,Phanteks NV9 (Satin Black),case,Phanteks,NV9 (Satin Black),unpriced,not_yet_researched,low
+CAND_CASE_064,Phanteks Enthoo Pro 2 Server Edition (Closed),case,Phanteks,Enthoo Pro 2 Server Edition (Closed),unpriced,not_yet_researched,low
+CAND_COOLER_002,Noctua NH-L9i-17xx,cooler,Noctua,NH-L9i-17xx,unpriced,not_yet_researched,low
+CAND_COOLER_003,Thermalright AXP90-X47,cooler,Thermalright,AXP90-X47,unpriced,not_yet_researched,low
+CAND_COOLER_004,Thermalright AXP90-X53 Full Copper,cooler,Thermalright,AXP90-X53 Full Copper,unpriced,not_yet_researched,low
+CAND_COOLER_005,Thermalright AXP120-X67,cooler,Thermalright,AXP120-X67,unpriced,not_yet_researched,low
+CAND_COOLER_006,ID-Cooling IS-55 ARGB,cooler,ID-Cooling,IS-55 ARGB,unpriced,not_yet_researched,low
+CAND_COOLER_008,DeepCool AN600,cooler,DeepCool,AN600,unpriced,not_yet_researched,low
+CAND_COOLER_009,Scythe Big Shuriken 3 Rev. B,cooler,Scythe,Big Shuriken 3 Rev. B,unpriced,not_yet_researched,low
+CAND_COOLER_011,Thermalright Assassin Spirit 120 EVO,cooler,Thermalright,Assassin Spirit 120 EVO,unpriced,not_yet_researched,low
+CAND_COOLER_012,Thermalright Burst Assassin 120,cooler,Thermalright,Burst Assassin 120,unpriced,not_yet_researched,low
+CAND_COOLER_013,DeepCool AG400 ARGB,cooler,DeepCool,AG400 ARGB,unpriced,not_yet_researched,low
+CAND_COOLER_014,DeepCool AK400 Digital,cooler,DeepCool,AK400 Digital,unpriced,not_yet_researched,low
+CAND_COOLER_016,Noctua NH-U12S chromax.black,cooler,Noctua,NH-U12S chromax.black,unpriced,not_yet_researched,low
+CAND_COOLER_017,Noctua NH-U12A chromax.black,cooler,Noctua,NH-U12A chromax.black,unpriced,not_yet_researched,low
+CAND_COOLER_018,Noctua NH-U9S chromax.black,cooler,Noctua,NH-U9S chromax.black,unpriced,not_yet_researched,low
+CAND_COOLER_020,be quiet! Shadow Rock 3,cooler,be quiet!,Shadow Rock 3,unpriced,not_yet_researched,low
+CAND_COOLER_022,Cooler Master Hyper 622 Halo Black,cooler,Cooler Master,Hyper 622 Halo Black,unpriced,not_yet_researched,low
+CAND_COOLER_023,Scythe Mugen 6 Dual Fan Black Edition,cooler,Scythe,Mugen 6 Dual Fan Black Edition,unpriced,not_yet_researched,low
+CAND_COOLER_025,ID-Cooling SE-224-XTS Black,cooler,ID-Cooling,SE-224-XTS Black,unpriced,not_yet_researched,low
+CAND_COOLER_027,Noctua NH-D15 G2,cooler,Noctua,NH-D15 G2,unpriced,not_yet_researched,low
+CAND_COOLER_031,Thermalright Royal Knight 120,cooler,Thermalright,Royal Knight 120,unpriced,not_yet_researched,low
+CAND_COOLER_033,DeepCool AK620 Zero Dark,cooler,DeepCool,AK620 Zero Dark,unpriced,not_yet_researched,low
+CAND_COOLER_040,Montech Metal DT24 Premium,cooler,Montech,Metal DT24 Premium,unpriced,not_yet_researched,low
+CAND_COOLER_042,DeepCool LE300 Marrs (120mm),cooler,DeepCool,LE300 Marrs (120mm),unpriced,not_yet_researched,low
+CAND_COOLER_043,Arctic Liquid Freezer III 240,cooler,Arctic,Liquid Freezer III 240,unpriced,not_yet_researched,low
+CAND_COOLER_044,Arctic Liquid Freezer III 240 A-RGB,cooler,Arctic,Liquid Freezer III 240 A-RGB,unpriced,not_yet_researched,low
+CAND_COOLER_047,NZXT Kraken 240 RGB (Matte Black),cooler,NZXT,Kraken 240 RGB (Matte Black),unpriced,not_yet_researched,low
+CAND_COOLER_048,NZXT Kraken Elite 240 RGB (White),cooler,NZXT,Kraken Elite 240 RGB (White),unpriced,not_yet_researched,low
+CAND_COOLER_050,be quiet! Pure Loop 2 240mm,cooler,be quiet!,Pure Loop 2 240mm,unpriced,not_yet_researched,low
+CAND_COOLER_051,Lian Li Galahad II Trinity 240 (Black),cooler,Lian Li,Galahad II Trinity 240 (Black),unpriced,not_yet_researched,low
+CAND_COOLER_054,Arctic Liquid Freezer III 280,cooler,Arctic,Liquid Freezer III 280,unpriced,not_yet_researched,low
+CAND_COOLER_055,Arctic Liquid Freezer III 280 A-RGB,cooler,Arctic,Liquid Freezer III 280 A-RGB,unpriced,not_yet_researched,low
+CAND_COOLER_056,NZXT Kraken 280 RGB (Matte Black),cooler,NZXT,Kraken 280 RGB (Matte Black),unpriced,not_yet_researched,low
+CAND_COOLER_058,Corsair iCUE H115i RGB ELITE,cooler,Corsair,iCUE H115i RGB ELITE,unpriced,not_yet_researched,low
+CAND_COOLER_059,be quiet! Silent Loop 2 280mm,cooler,be quiet!,Silent Loop 2 280mm,unpriced,not_yet_researched,low
+CAND_COOLER_061,DeepCool LS520 280mm SE,cooler,DeepCool,LS520 280mm SE,unpriced,not_yet_researched,low
+CAND_COOLER_063,DeepCool LT720 (360mm Black),cooler,DeepCool,LT720 (360mm Black),unpriced,not_yet_researched,low
+CAND_COOLER_066,NZXT Kraken 360 RGB (Matte Black),cooler,NZXT,Kraken 360 RGB (Matte Black),unpriced,not_yet_researched,low
+CAND_COOLER_067,NZXT Kraken Elite 360 RGB (Matte White),cooler,NZXT,Kraken Elite 360 RGB (Matte White),unpriced,not_yet_researched,low
+CAND_COOLER_068,Corsair iCUE H150i ELITE CAPELLIX XT (Black),cooler,Corsair,iCUE H150i ELITE CAPELLIX XT (Black),unpriced,not_yet_researched,low
+CAND_COOLER_071,Lian Li Galahad II Trinity Performance 360 (Black),cooler,Lian Li,Galahad II Trinity Performance 360 (Black),unpriced,not_yet_researched,low
+CAND_COOLER_073,ASUS ROG Ryujin III 360 ARGB (Black),cooler,ASUS,ROG Ryujin III 360 ARGB (Black),unpriced,not_yet_researched,low
+CAND_COOLER_074,MSI MAG CoreLiquid 360R V2,cooler,MSI,MAG CoreLiquid 360R V2,unpriced,not_yet_researched,low
