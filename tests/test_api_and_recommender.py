@@ -81,10 +81,13 @@ class ApiAndRecommenderTests(unittest.TestCase):
         res_zero = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 0})
         self.assertEqual(res_zero.status_code, 422)
 
-        # Below minimal threshold
+        # Below dynamic minimum build cost returns structured 400 insufficient_budget
         res_low = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 5000})
         self.assertEqual(res_low.status_code, 400)
-        self.assertIn("minimum viable threshold", res_low.json()["detail"])
+        body_low = res_low.json()
+        self.assertIn("minimum compatible build", body_low["detail"].lower())
+        self.assertEqual(body_low.get("status"), "insufficient_budget")
+        self.assertGreater(body_low.get("minimumBuildCost", 0), 5000)
 
     def test_05_upgrade_recommendation_success(self):
         """5. Verifies Upgrade Mode analyzes existing hardware and proposes compatible replacements."""

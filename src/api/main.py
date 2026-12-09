@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
@@ -229,9 +230,18 @@ def build_recommendation(payload: BuildRequest):
             include_extra_storage=payload.include_extra_storage,
         )
         if rec.get("error"):
-            raise HTTPException(
+            err_summary = rec.get("summary") or {}
+            return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=rec["message"],
+                content={
+                    "detail": rec["message"],
+                    "error": err_summary.get("status", "insufficient_budget"),
+                    "status": err_summary.get("status", "insufficient_budget"),
+                    "minimumBuildCost": err_summary.get("minimumBuildCost", err_summary.get("total")),
+                    "budget": payload.budget,
+                    "usage": payload.usage,
+                    "summary": err_summary,
+                },
             )
 
         project_id = f"p_{int(rec['summary']['budget'])}_{int(rec['summary']['total'])}_{len(rec['nodes'])}"

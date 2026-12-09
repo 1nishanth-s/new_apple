@@ -451,6 +451,20 @@ def _find_compatible_dependency_candidate(
     return None
 
 
+def _ram_type_tokens(raw_val: Any) -> set[str]:
+    """Splits a component RAM generation specification like 'DDR4/DDR5' into normalized tokens."""
+    return {tok.strip().casefold() for tok in str(raw_val or "").split("/") if tok.strip()}
+
+
+def _ram_types_compatible(req_a: Any, req_b: Any) -> bool:
+    """Returns True when two optional RAM generation specs share at least one generation."""
+    tok_a = _ram_type_tokens(req_a)
+    tok_b = _ram_type_tokens(req_b)
+    if not tok_a or not tok_b:
+        return True
+    return bool(tok_a & tok_b)
+
+
 def generate_build_recommendation(
     usage_input: str,
     budget_inr: int,
@@ -479,17 +493,7 @@ def generate_build_recommendation(
     profile = USAGE_PROFILES[usage_key]
     weights = profile["weights"]
 
-    # Budget boundary validation
-    if budget_inr < 18000:
-        return {
-            "error": True,
-            "message": f"Requested budget ₹{budget_inr:,} is below the minimum viable threshold (₹18,000) for a modern, compatible desktop PC with verified catalog components.",
-            "nodes": [],
-            "edges": [],
-            "summary": {"total": 0, "budget": budget_inr, "status": "insufficient_budget"},
-        }
-
-    # Fetch priced candidates per category
+    # Fetch priced candidates per category (each sorted ascending by verified INR price)
     priced_cpus = _get_priced_catalog(catalog, "cpu")
     priced_mobos = _get_priced_catalog(catalog, "motherboard")
     priced_rams = _get_priced_catalog(catalog, "ram")
@@ -504,11 +508,37 @@ def generate_build_recommendation(
     workload_profile = resolve_workload_profile(usage_input)
     needs_gpu = profile["requires_gpu"] or (budget_inr >= 45000)
 
+    required_pools = [
+        ("cpu", priced_cpus),
+        ("motherboard", priced_mobos),
+        ("ram", priced_rams),
+        ("storage", priced_storages),
+        ("psu", priced_psus),
+        ("case", priced_cases),
+    ]
+    if needs_gpu and "gpu" in weights:
+        required_pools.append(("gpu", priced_gpus))
+
+    missing_cats = [name for name, pool in required_pools if not pool]
+    if missing_cats:
+        return {
+            "error": True,
+            "message": f"Catalog currently lacks eligible priced {', '.join(missing_cats)} components for a complete {profile['label']} build.",
+            "nodes": [],
+            "edges": [],
+            "summary": {
+                "total": 0,
+                "budget": budget_inr,
+                "status": "insufficient_budget",
+                "minimumBuildCost": None,
+            },
+        }
+
     # -------------------------------------------------------------------------
     # Stage 1 & 4 (Bounded Price- & Compatibility-Aware CPU + GPU Pair Selection)
-    # Estimates actual minimum compatible supporting-component cost per candidate
-    # pair (Motherboard, RAM, Storage, PSU, Case, and Cooler if TDP > 65W) instead
-    # of a conservative fixed percentage reserve, preventing artificial regret.
+    # Computes actual minimum compatible supporting-component cost per candidate
+    # build from real catalog prices and compatibility checks rather than any
+    # hardcoded INR threshold.
     # -------------------------------------------------------------------------
     global_min_supporting = sum(
         lst[0]["price"] if lst else 0
@@ -516,21 +546,35 @@ def generate_build_recommendation(
     )
     max_pair_budget = max(0, budget_inr - global_min_supporting)
 
-    def _estimate_compatible_supporting_cost(
+    def _pick_min_compatible_part(
+        items: List[Dict[str, Any]], ctx: Dict[str, Any], prefer_strict: bool = True
+    ) -> Optional[Dict[str, Any]]:
+        if not items:
+            return None
+        if prefer_strict:
+            for it in items:
+                if evaluate_component_compatibility(it, ctx)["status"] == "compatible":
+                    return it
+        for it in items:
+            if evaluate_component_compatibility(it, ctx)["status"] != "incompatible":
+                return it
+        return None
+
+    def _assemble_minimum_compatible_build(
         cpu_item: Dict[str, Any], gpu_item: Optional[Dict[str, Any]]
-    ) -> Optional[int]:
-        partial: Dict[str, Any] = {"cpu": cpu_item}
+    ) -> Optional[Dict[str, Dict[str, Any]]]:
+        partial: Dict[str, Dict[str, Any]] = {"cpu": cpu_item}
         if gpu_item is not None:
+            if evaluate_component_compatibility(gpu_item, partial)["status"] == "incompatible":
+                return None
             partial["gpu"] = gpu_item
 
-        cpu_ram = str(cpu_item["specs"].get("ram_type", "")).strip().casefold()
         min_mobo = None
         if priced_mobos:
             for mb in priced_mobos:
-                if evaluate_component_compatibility(mb, {"cpu": cpu_item})["status"] == "incompatible":
+                if evaluate_component_compatibility(mb, partial)["status"] == "incompatible":
                     continue
-                mb_ram = str(mb["specs"].get("ram_type", "")).strip().casefold()
-                if cpu_ram and mb_ram and cpu_ram != mb_ram:
+                if not _ram_types_compatible(cpu_item["specs"].get("ram_type"), mb["specs"].get("ram_type")):
                     continue
                 min_mobo = mb
                 break
@@ -538,79 +582,130 @@ def generate_build_recommendation(
                 return None
             partial["motherboard"] = min_mobo
 
-        min_ram = None
         if priced_rams:
-            mb_ram = str(min_mobo["specs"].get("ram_type", "")).strip().casefold() if min_mobo else cpu_ram
+            mb_ram_raw = min_mobo["specs"].get("ram_type") if min_mobo else cpu_item["specs"].get("ram_type")
+            min_ram = None
             for ram in priced_rams:
                 if evaluate_component_compatibility(ram, partial)["status"] == "incompatible":
                     continue
-                r_type = str(ram["specs"].get("ram_type", "")).strip().casefold()
-                if mb_ram and r_type and mb_ram != r_type:
+                if not _ram_types_compatible(mb_ram_raw or cpu_item["specs"].get("ram_type"), ram["specs"].get("ram_type")):
                     continue
                 min_ram = ram
                 break
             if min_ram is None:
                 return None
+            partial["ram"] = min_ram
 
-        min_storage_price = priced_storages[0]["price"] if priced_storages else 0
+        if priced_storages:
+            min_storage = _pick_min_compatible_part(priced_storages, partial, prefer_strict=True)
+            if min_storage is None:
+                return None
+            partial["storage"] = min_storage
 
-        def _pick_min_item(items: List[Dict[str, Any]], ctx: Dict[str, Any], prefer_strict: bool = False) -> Optional[Dict[str, Any]]:
-            if prefer_strict:
-                for it in items:
-                    if evaluate_component_compatibility(it, ctx)["status"] == "compatible":
-                        return it
-            for it in items:
-                if evaluate_component_compatibility(it, ctx)["status"] != "incompatible":
-                    return it
-            return None
-
-        min_psu = _pick_min_item(priced_psus, partial, prefer_strict=True) if priced_psus else None
-        if priced_psus and min_psu is None:
-            return None
+        if priced_psus:
+            min_psu = _pick_min_compatible_part(priced_psus, partial, prefer_strict=True)
+            if min_psu is None:
+                return None
+            partial["psu"] = min_psu
 
         cpu_tdp_val = float(cpu_item["specs"].get("tdp_w", 65) or 65)
-        min_case = None
-        min_cooler_price = 0
+        need_clr = cpu_tdp_val > 65 or budget_inr >= 60000
         if priced_cases:
-            best_cc_total = None
+            best_cc: Optional[Tuple[int, int, Dict[str, Any], Optional[Dict[str, Any]]]] = None
             for cs in priced_cases:
-                if evaluate_component_compatibility(cs, partial)["status"] == "incompatible":
+                cs_compat = evaluate_component_compatibility(cs, partial)["status"]
+                if cs_compat == "incompatible":
                     continue
-                is_strict_case = evaluate_component_compatibility(cs, partial)["status"] == "compatible"
-                if cpu_tdp_val > 65 and priced_coolers:
-                    clr_item = None
-                    for clr in priced_coolers:
-                        if evaluate_component_compatibility(clr, {"cpu": cpu_item, "case": cs})["status"] == "compatible":
-                            clr_item = clr
-                            break
+                strict_rank = 0 if cs_compat == "compatible" else 1
+                if need_clr and priced_coolers:
+                    clr_item = _pick_min_compatible_part(priced_coolers, {**partial, "case": cs}, prefer_strict=True)
                     if clr_item is None:
                         continue
-                    cc_total = (0 if is_strict_case else 1, cs["price"] + clr_item["price"], cs, clr_item["price"])
+                    cand_tuple = (strict_rank, cs["price"] + clr_item["price"], cs, clr_item)
                 else:
-                    cc_total = (0 if is_strict_case else 1, cs["price"], cs, 0)
-                if best_cc_total is None or cc_total < best_cc_total:
-                    best_cc_total = cc_total
-                if is_strict_case and best_cc_total[0] == 0:
+                    cand_tuple = (strict_rank, cs["price"], cs, None)
+                if best_cc is None or cand_tuple < best_cc:
+                    best_cc = cand_tuple
+                if best_cc[0] == 0:
                     break
-            if best_cc_total is None:
+            if best_cc is None:
                 return None
-            _, _, min_case, min_cooler_price = best_cc_total
-        elif cpu_tdp_val > 65 and priced_coolers:
-            clr_item = _pick_min_item(priced_coolers, {"cpu": cpu_item}, prefer_strict=True)
+            partial["case"] = best_cc[2]
+            if best_cc[3] is not None:
+                partial["cooler"] = best_cc[3]
+        elif need_clr and priced_coolers:
+            clr_item = _pick_min_compatible_part(priced_coolers, partial, prefer_strict=True)
             if clr_item is None:
                 return None
-            min_cooler_price = clr_item["price"]
+            partial["cooler"] = clr_item
 
-        return (
-            (min_mobo["price"] if min_mobo else 0)
-            + (min_ram["price"] if min_ram else 0)
-            + min_storage_price
-            + (min_psu["price"] if min_psu else 0)
-            + (min_case["price"] if min_case else 0)
-            + min_cooler_price
+        if validate_full_build(partial)["status"] == "incompatible":
+            return None
+        return partial
+
+    def _estimate_compatible_supporting_cost(
+        cpu_item: Dict[str, Any], gpu_item: Optional[Dict[str, Any]]
+    ) -> Optional[int]:
+        min_build = _assemble_minimum_compatible_build(cpu_item, gpu_item)
+        if min_build is None:
+            return None
+        core_cost = cpu_item["price"] + (gpu_item["price"] if gpu_item is not None else 0)
+        return sum(v["price"] for v in min_build.values()) - core_cost
+
+    def _find_minimum_compatible_catalog_build() -> Optional[Tuple[int, Dict[str, Dict[str, Any]]]]:
+        best_res: Optional[Tuple[int, Dict[str, Dict[str, Any]]]] = None
+        gpu_candidates: List[Optional[Dict[str, Any]]] = (
+            priced_gpus[:15] if (needs_gpu and "gpu" in weights) else [None]
         )
+        cheapest_gpu = gpu_candidates[0]["price"] if (gpu_candidates and gpu_candidates[0] is not None) else 0
+        for cpu_item in priced_cpus[:25]:
+            if best_res is not None and (cpu_item["price"] + cheapest_gpu + global_min_supporting) >= best_res[0]:
+                break
+            for gpu_item in gpu_candidates:
+                gpu_p = gpu_item["price"] if gpu_item is not None else 0
+                if best_res is not None and (cpu_item["price"] + gpu_p + global_min_supporting) >= best_res[0]:
+                    break
+                build = _assemble_minimum_compatible_build(cpu_item, gpu_item)
+                if build is None:
+                    continue
+                total = sum(v["price"] for v in build.values())
+                if best_res is None or total < best_res[0]:
+                    best_res = (total, build)
+        return best_res
 
-    def _shortlist_candidates(items: List[Dict[str, Any]], cat_name: str, max_budget: float, limit: int = 10):
+    cheapest_pair_floor = (
+        priced_cpus[0]["price"]
+        + (priced_gpus[0]["price"] if (needs_gpu and "gpu" in weights and priced_gpus) else 0)
+        + global_min_supporting
+    )
+    min_catalog_result: Optional[Tuple[int, Dict[str, Dict[str, Any]]]] = None
+    if budget_inr < cheapest_pair_floor:
+        min_catalog_result = _find_minimum_compatible_catalog_build()
+        min_cost = min_catalog_result[0] if min_catalog_result is not None else None
+        return {
+            "error": True,
+            "message": (
+                f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
+                if min_cost is not None
+                else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
+            ),
+            "nodes": [],
+            "edges": [],
+            "summary": {
+                "total": min_cost or 0,
+                "minimumBuildCost": min_cost,
+                "budget": budget_inr,
+                "status": "insufficient_budget",
+            },
+        }
+
+    def _get_min_catalog_result() -> Optional[Tuple[int, Dict[str, Dict[str, Any]]]]:
+        nonlocal min_catalog_result
+        if min_catalog_result is None:
+            min_catalog_result = _find_minimum_compatible_catalog_build()
+        return min_catalog_result
+
+    def _shortlist_candidates(items: List[Dict[str, Any]], cat_name: str, max_budget: float, limit: int = 12):
         scored_items = []
         for it in items:
             if it["price"] <= max_budget:
@@ -625,12 +720,14 @@ def generate_build_recommendation(
                 scored_items.append((has_ml, rel_tier, raw_sc, -it["price"], it, pred))
         if not scored_items:
             return []
-        # Top half by performance score, plus top half by value-within-budget so mid-tier options stay in pool
+        # Include top performance, top value-for-money, AND cheapest feasible candidates
+        # so tight budgets near minimum build cost retain affordable CPU/GPU options.
         by_perf = sorted(scored_items, key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
         by_value = sorted(scored_items, key=lambda x: (x[0], x[1], x[2] / max(1, x[4]["price"])), reverse=True)
+        by_price = sorted(scored_items, key=lambda x: (x[4]["price"], -x[2]))
         chosen = []
         seen_ids = set()
-        for entry in by_perf[: limit // 2] + by_value[:limit]:
+        for entry in by_perf[: max(1, limit // 3)] + by_value[: max(1, limit // 2)] + by_price[:limit]:
             cid = entry[4]["component_id"]
             if cid not in seen_ids:
                 seen_ids.add(cid)
@@ -645,8 +742,8 @@ def generate_build_recommendation(
     combined_cpu_gpu_budget = max_pair_budget
 
     if needs_gpu and "gpu" in weights and priced_cpus and priced_gpus:
-        cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=10)
-        gpu_pool = _shortlist_candidates(priced_gpus, "gpu", max_pair_budget, limit=10)
+        cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=12)
+        gpu_pool = _shortlist_candidates(priced_gpus, "gpu", max_pair_budget, limit=12)
 
         pair_candidates = []
         for cpu_item, cpu_pred, c_ml, c_rel, c_raw in cpu_pool:
@@ -674,35 +771,82 @@ def generate_build_recommendation(
                 f"paired {best_cpu['name']} (₹{best_cpu['price']:,}) with {best_gpu['name']} (₹{best_gpu['price']:,}) "
                 f"reserving ₹{supporting_reserve:,} for compatible supporting components within ₹{budget_inr:,} budget."
             )
+        else:
+            min_res = _get_min_catalog_result()
+            if min_res is None or budget_inr < min_res[0]:
+                min_cost = min_res[0] if min_res is not None else None
+                return {
+                    "error": True,
+                    "message": (
+                        f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
+                        if min_cost is not None
+                        else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
+                    ),
+                    "nodes": [],
+                    "edges": [],
+                    "summary": {
+                        "total": min_cost or 0,
+                        "minimumBuildCost": min_cost,
+                        "budget": budget_inr,
+                        "status": "insufficient_budget",
+                    },
+                }
+            best_cpu = min_res[1]["cpu"]
+            best_gpu = min_res[1].get("gpu")
+            supporting_reserve = min_res[0] - best_cpu["price"] - (best_gpu["price"] if best_gpu else 0)
+            combined_cpu_gpu_budget = max(0, budget_inr - supporting_reserve)
 
     if best_cpu is None:
-        target_cpu_budget = budget_inr * weights["cpu"]
-        cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max(target_cpu_budget * 1.35, priced_cpus[0]["price"] if priced_cpus else 0), limit=10)
-        best_cpu = cpu_pool[0][0] if cpu_pool else priced_cpus[0]
+        cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=12)
+        feasible_cpus = []
+        for cpu_item, _, c_ml, c_rel, c_raw in cpu_pool:
+            supp_cost = _estimate_compatible_supporting_cost(cpu_item, None)
+            if supp_cost is not None and (cpu_item["price"] + supp_cost) <= budget_inr:
+                feasible_cpus.append((c_ml, c_rel, c_raw, -cpu_item["price"], cpu_item, supp_cost))
+        if feasible_cpus:
+            feasible_cpus.sort(key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
+            best_cpu = feasible_cpus[0][4]
+            supporting_reserve = feasible_cpus[0][5]
+        else:
+            min_res = _get_min_catalog_result()
+            if min_res is None or budget_inr < min_res[0]:
+                min_cost = min_res[0] if min_res is not None else None
+                return {
+                    "error": True,
+                    "message": (
+                        f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
+                        if min_cost is not None
+                        else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
+                    ),
+                    "nodes": [],
+                    "edges": [],
+                    "summary": {
+                        "total": min_cost or 0,
+                        "minimumBuildCost": min_cost,
+                        "budget": budget_inr,
+                        "status": "insufficient_budget",
+                    },
+                }
+            best_cpu = min_res[1]["cpu"]
+            supporting_reserve = min_res[0] - best_cpu["price"]
         notes.append(f"Selected {best_cpu['name']} based on {profile['label']} computing profile.")
 
     selected["cpu"] = best_cpu
 
     def _min_compatible_price(items: List[Dict[str, Any]], ctx: Dict[str, Any], strict: bool = False) -> int:
-        if strict:
-            for it in items:
-                if evaluate_component_compatibility(it, ctx)["status"] == "compatible":
-                    return int(it["price"])
-        for it in items:
-            if evaluate_component_compatibility(it, ctx)["status"] != "incompatible":
-                return int(it["price"])
-        return int(items[0]["price"]) if items else 0
+        chosen = _pick_min_compatible_part(items, ctx, prefer_strict=strict)
+        return int(chosen["price"]) if chosen else (int(items[0]["price"]) if items else 0)
 
     def _max_stage_budget(future_cats: List[str]) -> float:
         ctx = dict(selected)
         if best_gpu is not None and "gpu" not in ctx:
             ctx["gpu"] = best_gpu
         spent = sum(it["price"] for it in ctx.values())
-        cpu_ram_req = str(best_cpu["specs"].get("ram_type", "")).strip().casefold()
-        mb_ram_req = str(ctx["motherboard"]["specs"].get("ram_type", "")).strip().casefold() if "motherboard" in ctx else cpu_ram_req
+        cpu_ram_req = best_cpu["specs"].get("ram_type", "")
+        mb_ram_req = ctx["motherboard"]["specs"].get("ram_type", "") if "motherboard" in ctx else cpu_ram_req
         compat_rams_for_reserve = [
             r for r in priced_rams
-            if not (mb_ram_req and str(r["specs"].get("ram_type", "")).strip().casefold() and mb_ram_req != str(r["specs"].get("ram_type", "")).strip().casefold())
+            if _ram_types_compatible(mb_ram_req or cpu_ram_req, r["specs"].get("ram_type", ""))
         ] or priced_rams
         cat_lists = {
             "ram": (compat_rams_for_reserve, False),
@@ -724,14 +868,13 @@ def generate_build_recommendation(
     # -------------------------------------------------------------------------
     target_mobo_budget = budget_inr * weights["motherboard"]
     max_mobo_budget = _max_stage_budget(["ram", "storage", "psu", "case"])
-    cpu_ram_type = str(best_cpu["specs"].get("ram_type", "")).strip().casefold()
+    cpu_ram_type = best_cpu["specs"].get("ram_type", "")
     compatible_mobos = []
     for mb in priced_mobos:
         compat = evaluate_component_compatibility(mb, selected)
         if compat["status"] != "incompatible":
-            mb_ram_type = str(mb["specs"].get("ram_type", "")).strip().casefold()
-            # If CPU specifies a RAM type, require motherboard to support it
-            if cpu_ram_type and mb_ram_type and cpu_ram_type != mb_ram_type:
+            mb_ram_type = mb["specs"].get("ram_type", "")
+            if not _ram_types_compatible(cpu_ram_type, mb_ram_type):
                 continue
             diff = abs(mb["price"] - target_mobo_budget)
             compatible_mobos.append((diff, mb))
@@ -744,8 +887,7 @@ def generate_build_recommendation(
         compatible_mobos.sort(key=lambda x: x[1]["price"])
         best_mobo = compatible_mobos[0][1]
     else:
-        # Fallback to first compatible
-        best_mobo = next((mb for mb in priced_mobos if evaluate_component_compatibility(mb, selected)["status"] != "incompatible"), priced_mobos[0])
+        best_mobo = min_compatible_build.get("motherboard") or priced_mobos[0]
 
     selected["motherboard"] = best_mobo
     notes.append(f"Selected motherboard {best_mobo['name']} matching socket {best_cpu['specs'].get('socket', '')}.")
@@ -755,13 +897,13 @@ def generate_build_recommendation(
     # -------------------------------------------------------------------------
     target_ram_budget = budget_inr * weights["ram"]
     max_ram_budget = _max_stage_budget(["storage", "psu", "case"])
-    mb_ram_type = str(best_mobo["specs"].get("ram_type", "")).strip().casefold()
+    mb_ram_type = best_mobo["specs"].get("ram_type", "")
     compatible_rams = []
     for ram in priced_rams:
         compat = evaluate_component_compatibility(ram, selected)
         if compat["status"] != "incompatible":
-            r_type = str(ram["specs"].get("ram_type", "")).strip().casefold()
-            if mb_ram_type and r_type and mb_ram_type != r_type:
+            r_type = ram["specs"].get("ram_type", "")
+            if not _ram_types_compatible(mb_ram_type or cpu_ram_type, r_type):
                 continue
             cap_gb = float(ram["specs"].get("capacity_gb", 16) or 16)
             # Prefer 32GB if budget >= 85,000, else 16GB
@@ -778,7 +920,7 @@ def generate_build_recommendation(
         compatible_rams.sort(key=lambda x: x[2]["price"])
         best_ram = compatible_rams[0][2]
     else:
-        best_ram = next((r for r in priced_rams if evaluate_component_compatibility(r, selected)["status"] != "incompatible"), priced_rams[0])
+        best_ram = min_compatible_build.get("ram") or priced_rams[0]
 
     selected["ram"] = best_ram
     notes.append(f"Selected {best_ram['name']} ({best_ram['specs'].get('ram_type', 'DDR4')}) memory kit.")
@@ -788,35 +930,34 @@ def generate_build_recommendation(
     # -------------------------------------------------------------------------
     if needs_gpu and "gpu" in weights:
         if best_gpu is None:
-            target_gpu_budget = budget_inr * weights["gpu"]
-            gpu_pool = _shortlist_candidates(priced_gpus, "gpu", max(target_gpu_budget * 1.30, priced_gpus[0]["price"] if priced_gpus else 0), limit=8)
-            best_gpu = gpu_pool[0][0] if gpu_pool else priced_gpus[0]
+            best_gpu = min_compatible_build.get("gpu") or priced_gpus[0]
 
         selected["gpu"] = best_gpu
         notes.append(f"Selected {best_gpu['name']} to meet graphical demands for {profile['label']}.")
 
     # -------------------------------------------------------------------------
-    # Stage 5: Storage Selection (NVMe preferred)
+    # Stage 5: Storage Selection (NVMe / strict compatibility preferred within budget)
     # -------------------------------------------------------------------------
     target_storage_budget = budget_inr * weights["storage"]
     max_storage_budget = _max_stage_budget(["psu", "case"])
     compatible_storages = []
     for st in priced_storages:
         compat = evaluate_component_compatibility(st, selected)
-        if compat["status"] == "compatible":
+        if compat["status"] != "incompatible":
+            strict_rank = 1 if compat["status"] == "compatible" else 0
             cap_gb = float(st["specs"].get("capacity_gb", 500) or 500)
             diff = -abs(st["price"] - target_storage_budget)
-            compatible_storages.append((cap_gb, diff, st))
+            compatible_storages.append((strict_rank, cap_gb, diff, st))
 
-    in_budget_storages = [s for s in compatible_storages if s[2]["price"] <= max_storage_budget]
+    in_budget_storages = [s for s in compatible_storages if s[3]["price"] <= max_storage_budget]
     if in_budget_storages:
-        in_budget_storages.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        best_storage = in_budget_storages[0][2]
+        in_budget_storages.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        best_storage = in_budget_storages[0][3]
     elif compatible_storages:
-        compatible_storages.sort(key=lambda x: x[2]["price"])
-        best_storage = compatible_storages[0][2]
+        compatible_storages.sort(key=lambda x: (x[3]["price"], -x[0]))
+        best_storage = compatible_storages[0][3]
     else:
-        best_storage = priced_storages[0]
+        best_storage = min_compatible_build.get("storage") or priced_storages[0]
 
     selected["storage"] = best_storage
     notes.append(f"Selected {best_storage['name']} high-speed storage.")
@@ -829,20 +970,21 @@ def generate_build_recommendation(
     compatible_psus = []
     for psu in priced_psus:
         compat = evaluate_component_compatibility(psu, selected)
-        if compat["status"] == "compatible":
+        if compat["status"] != "incompatible":
+            strict_rank = 1 if compat["status"] == "compatible" else 0
             wattage = float(psu["specs"].get("wattage", 500) or 500)
             diff = -abs(psu["price"] - target_psu_budget)
-            compatible_psus.append((wattage, diff, psu))
+            compatible_psus.append((strict_rank, wattage, diff, psu))
 
-    in_budget_psus = [p for p in compatible_psus if p[2]["price"] <= max_psu_budget]
+    in_budget_psus = [p for p in compatible_psus if p[3]["price"] <= max_psu_budget]
     if in_budget_psus:
-        in_budget_psus.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        best_psu = in_budget_psus[0][2]
+        in_budget_psus.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        best_psu = in_budget_psus[0][3]
     elif compatible_psus:
-        compatible_psus.sort(key=lambda x: x[2]["price"])
-        best_psu = compatible_psus[0][2]
+        compatible_psus.sort(key=lambda x: (x[3]["price"], -x[0]))
+        best_psu = compatible_psus[0][3]
     else:
-        best_psu = priced_psus[0]
+        best_psu = min_compatible_build.get("psu") or priced_psus[0]
 
     selected["psu"] = best_psu
     notes.append(f"Selected {best_psu['name']} providing clean power headroom.")
@@ -857,24 +999,25 @@ def generate_build_recommendation(
     in_budget_cases = []
     for cs in priced_cases:
         compat = evaluate_component_compatibility(cs, selected)
-        if compat["status"] == "compatible":
+        if compat["status"] != "incompatible":
+            strict_rank = 0 if compat["status"] == "compatible" else 1
             diff = abs(cs["price"] - target_case_budget)
-            compatible_cases.append((diff, cs))
+            compatible_cases.append((strict_rank, diff, cs))
             cooler_min_for_cs = (
                 _min_compatible_price(priced_coolers, {**selected, "case": cs}, strict=True)
                 if (need_cooler and priced_coolers)
                 else 0
             )
             if spent_before_case + cs["price"] + cooler_min_for_cs <= budget_inr:
-                in_budget_cases.append((diff, cs))
+                in_budget_cases.append((strict_rank, diff, cs))
     if in_budget_cases:
-        in_budget_cases.sort(key=lambda x: x[0])
-        best_case = in_budget_cases[0][1]
+        in_budget_cases.sort(key=lambda x: (x[0], x[1]))
+        best_case = in_budget_cases[0][2]
     elif compatible_cases:
-        compatible_cases.sort(key=lambda x: x[1]["price"])
-        best_case = compatible_cases[0][1]
+        compatible_cases.sort(key=lambda x: (x[2]["price"], x[0]))
+        best_case = compatible_cases[0][2]
     else:
-        best_case = priced_cases[0]
+        best_case = min_compatible_build.get("case") or priced_cases[0]
 
     selected["case"] = best_case
     notes.append(f"Selected chassis {best_case['name']} accommodating motherboard form factor.")
@@ -888,15 +1031,18 @@ def generate_build_recommendation(
         compatible_coolers = []
         for clr in priced_coolers:
             compat = evaluate_component_compatibility(clr, selected)
-            if compat["status"] == "compatible":
-                compatible_coolers.append(clr)
-        in_budget_coolers = [c for c in compatible_coolers if c["price"] <= max_cooler_budget]
+            if compat["status"] != "incompatible":
+                strict_rank = 0 if compat["status"] == "compatible" else 1
+                compatible_coolers.append((strict_rank, clr))
+        in_budget_coolers = [c for c in compatible_coolers if c[1]["price"] <= max_cooler_budget]
         if in_budget_coolers:
-            selected["cooler"] = in_budget_coolers[0]
-            notes.append(f"Selected aftermarket CPU cooler {in_budget_coolers[0]['name']}.")
+            in_budget_coolers.sort(key=lambda x: (x[0], x[1]["price"]))
+            selected["cooler"] = in_budget_coolers[0][1]
+            notes.append(f"Selected aftermarket CPU cooler {in_budget_coolers[0][1]['name']}.")
         elif compatible_coolers and cpu_tdp > 65:
-            selected["cooler"] = compatible_coolers[0]
-            notes.append(f"Selected aftermarket CPU cooler {compatible_coolers[0]['name']}.")
+            compatible_coolers.sort(key=lambda x: (x[1]["price"], x[0]))
+            selected["cooler"] = compatible_coolers[0][1]
+            notes.append(f"Selected aftermarket CPU cooler {compatible_coolers[0][1]['name']}.")
 
     # -------------------------------------------------------------------------
     # Final Validation & Workflow Assembly
