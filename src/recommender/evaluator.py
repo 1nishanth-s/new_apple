@@ -14,6 +14,7 @@ from src.compatibility import (
     check_cpu_motherboard_ram,
     check_gpu_case,
     check_motherboard_case,
+    check_motherboard_ram,
     check_motherboard_ram_capacity,
     check_psu,
     check_ram_speed_qvl,
@@ -87,21 +88,14 @@ def evaluate_component_compatibility(
             res = check_cpu_motherboard_ram(cpu_specs, candidate_specs, ram_specs)
             checks.append({"pair": "CPU + Motherboard + RAM Memory Generation", "status": res.status, "reason": res.reason})
         elif ram_mode == "catalog":
-            mb_rt = candidate_specs.get("ram_type")
-            ram_rt = ram_specs.get("ram_type")
-            if mb_rt and ram_rt:
-                if str(mb_rt).strip().casefold() != str(ram_rt).strip().casefold():
-                    checks.append({
-                        "pair": "Motherboard + RAM Memory Generation",
-                        "status": "incompatible",
-                        "reason": f"Motherboard RAM type ({mb_rt}) does not match RAM kit type ({ram_rt}).",
-                    })
-                else:
-                    checks.append({
-                        "pair": "Motherboard + RAM Memory Generation",
-                        "status": "compatible",
-                        "reason": f"Motherboard and RAM kit both specify {mb_rt}.",
-                    })
+            res = check_motherboard_ram(candidate_specs, ram_specs)
+            checks.append({"pair": "Motherboard + RAM Memory Generation", "status": res.status, "reason": res.reason})
+        elif ram_mode == "unknown":
+            checks.append({
+                "pair": "Motherboard + RAM Memory Generation",
+                "status": "unknown",
+                "reason": "RAM specifications are unknown; memory generation compatibility cannot be confirmed.",
+            })
 
         if ram_mode == "catalog":
             res = check_motherboard_ram_capacity(candidate_specs, ram_specs)
@@ -128,21 +122,24 @@ def evaluate_component_compatibility(
             res = check_cpu_motherboard_ram(cpu_specs, mb_specs, candidate_specs)
             checks.append({"pair": "CPU + Motherboard + RAM Memory Generation", "status": res.status, "reason": res.reason})
         elif mb_mode == "catalog":
-            mb_rt = mb_specs.get("ram_type")
-            ram_rt = candidate_specs.get("ram_type")
-            if mb_rt and ram_rt:
-                if str(mb_rt).strip().casefold() != str(ram_rt).strip().casefold():
-                    checks.append({
-                        "pair": "Motherboard + RAM Memory Generation",
-                        "status": "incompatible",
-                        "reason": f"RAM kit type ({ram_rt}) does not match Motherboard RAM type ({mb_rt}).",
-                    })
-                else:
-                    checks.append({
-                        "pair": "Motherboard + RAM Memory Generation",
-                        "status": "compatible",
-                        "reason": f"Motherboard and RAM kit both specify {ram_rt}.",
-                    })
+            res = check_motherboard_ram(mb_specs, candidate_specs)
+            checks.append({"pair": "Motherboard + RAM Memory Generation", "status": res.status, "reason": res.reason})
+        elif mb_mode == "unknown":
+            checks.append({
+                "pair": "Motherboard + RAM Memory Generation",
+                "status": "unknown",
+                "reason": "Motherboard specifications are unknown; RAM memory generation compatibility cannot be confirmed.",
+            })
+        elif cpu_mode == "catalog":
+            res = check_cpu_motherboard_ram(cpu_specs, {}, candidate_specs)
+            if res.status == "incompatible":
+                checks.append({"pair": "CPU + RAM Memory Generation", "status": "incompatible", "reason": res.reason})
+            else:
+                checks.append({
+                    "pair": "Motherboard + RAM Memory Generation",
+                    "status": "unknown",
+                    "reason": "Motherboard specification is missing; physical DDR generation cannot be confirmed from CPU alone.",
+                })
 
     elif candidate_cat == "case":
         if mb_mode == "catalog":

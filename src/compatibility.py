@@ -215,31 +215,103 @@ def check_cpu_motherboard(
     return _combine(results)
 
 
+_AMBIGUOUS_RAM_PLACEHOLDERS = {"unknown", "n/a", "na", "none", "unspecified", "-"}
+
+
+def _ram_generation_tokens(value: Any) -> set[str]:
+    """Splits a RAM generation specification (e.g. 'DDR4/DDR5') into normalized tokens."""
+    if _missing(value):
+        return set()
+    normalized = _normalize(value)
+    if normalized in _AMBIGUOUS_RAM_PLACEHOLDERS:
+        return set()
+    return {
+        tok.strip()
+        for tok in re.split(r"[/,|]+", normalized)
+        if tok.strip() and tok.strip() not in _AMBIGUOUS_RAM_PLACEHOLDERS
+    }
+
+
+def check_motherboard_ram(
+    motherboard_specs: Mapping[str, Any],
+    ram_specs: Mapping[str, Any],
+) -> CompatibilityResult:
+    """Checks authoritative single-generation memory compatibility between motherboard and RAM."""
+    mb_raw = _value(motherboard_specs, "ram_type")
+    ram_raw = _value(ram_specs, "ram_type")
+    mb_tokens = _ram_generation_tokens(mb_raw)
+    ram_tokens = _ram_generation_tokens(ram_raw)
+
+    if not mb_tokens or not ram_tokens:
+        return CompatibilityResult(
+            "unknown",
+            "Motherboard or RAM memory generation specification is missing; memory compatibility cannot be confirmed.",
+        )
+    if len(mb_tokens) != 1:
+        return CompatibilityResult(
+            "unknown",
+            f"Motherboard memory generation specification ({mb_raw}) is ambiguous; cannot confirm single DDR generation compatibility.",
+        )
+    if len(ram_tokens) != 1:
+        return CompatibilityResult(
+            "unknown",
+            f"RAM memory generation specification ({ram_raw}) is ambiguous; cannot confirm single DDR generation compatibility.",
+        )
+    if mb_tokens != ram_tokens:
+        return CompatibilityResult(
+            "incompatible",
+            f"Motherboard RAM type ({mb_raw}) does not match RAM kit type ({ram_raw}).",
+        )
+    return CompatibilityResult(
+        "compatible",
+        f"Motherboard and RAM kit both specify {mb_raw}.",
+    )
+
+
 def check_cpu_motherboard_ram(
     cpu_specs: Mapping[str, Any],
     motherboard_specs: Mapping[str, Any],
     ram_specs: Mapping[str, Any],
 ) -> CompatibilityResult:
-    types = {
-        "CPU": _value(cpu_specs, "ram_type"),
-        "motherboard": _value(motherboard_specs, "ram_type"),
-        "RAM": _value(ram_specs, "ram_type"),
-    }
-    if any(value is None for value in types.values()):
+    cpu_raw = _value(cpu_specs, "ram_type")
+    mb_raw = _value(motherboard_specs, "ram_type")
+    ram_raw = _value(ram_specs, "ram_type")
+    cpu_tokens = _ram_generation_tokens(cpu_raw)
+    mb_tokens = _ram_generation_tokens(mb_raw)
+    ram_tokens = _ram_generation_tokens(ram_raw)
+
+    mb_ram_result = check_motherboard_ram(motherboard_specs, ram_specs)
+    if mb_ram_result.status == "incompatible":
+        details = f"Motherboard specifies {mb_raw}, RAM specifies {ram_raw}"
+        if cpu_raw is not None:
+            details += f" (CPU specifies {cpu_raw})"
+        return CompatibilityResult(
+            "incompatible",
+            f"Memory types do not match: {details}.",
+        )
+
+    if mb_ram_result.status == "unknown":
+        # Even if motherboard spec is missing, an explicit CPU vs RAM generation conflict is impossible.
+        if not mb_tokens and cpu_tokens and len(ram_tokens) == 1 and not (cpu_tokens & ram_tokens):
+            return CompatibilityResult(
+                "incompatible",
+                f"Memory types do not match: CPU specifies {cpu_raw}, RAM specifies {ram_raw}.",
+            )
+        return mb_ram_result
+
+    if not cpu_tokens:
         return CompatibilityResult(
             "unknown",
-            "CPU, motherboard, or RAM type specification is missing; memory compatibility cannot be confirmed.",
+            "CPU memory generation specification is missing; memory compatibility cannot be confirmed.",
         )
-    cpu_tokens = {tok.strip() for tok in _normalize(types["CPU"]).split("/") if tok.strip()}
-    mb_tokens = {tok.strip() for tok in _normalize(types["motherboard"]).split("/") if tok.strip()}
-    ram_tokens = {tok.strip() for tok in _normalize(types["RAM"]).split("/") if tok.strip()}
-    common = cpu_tokens & mb_tokens & ram_tokens
-    if not common:
-        details = ", ".join(f"{name} specifies {value}" for name, value in types.items())
-        return CompatibilityResult("incompatible", f"Memory types do not match: {details}.")
+    if not (cpu_tokens & mb_tokens):
+        return CompatibilityResult(
+            "incompatible",
+            f"Memory types do not match: CPU specifies {cpu_raw}, motherboard specifies {mb_raw}, RAM specifies {ram_raw}.",
+        )
     return CompatibilityResult(
         "compatible",
-        f"CPU ({types['CPU']}), motherboard ({types['motherboard']}), and RAM ({types['RAM']}) share compatible memory type {types['RAM']}.",
+        f"CPU ({cpu_raw}), motherboard ({mb_raw}), and RAM ({ram_raw}) share compatible memory type {ram_raw}.",
     )
 
 

@@ -12,8 +12,10 @@ Generates intelligent PC build and upgrade recommendations using:
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.compatibility import _ram_generation_tokens, check_cpu_motherboard_ram, check_motherboard_ram
 from src.performance_service import get_performance_service
 from src.recommender.catalog_data import CatalogService, choose_best_price, parse_specs
 from src.recommender.evaluator import evaluate_component_compatibility, validate_full_build
@@ -361,6 +363,14 @@ def _find_alternatives(
         if cand["component_id"] == sel_id:
             continue
         test_build[category] = cand
+        if category == "ram" and "motherboard" in test_build:
+            mb_ram = check_motherboard_ram(test_build["motherboard"].get("specs", {}), cand.get("specs", {}))
+            if mb_ram.status != "compatible":
+                continue
+        elif category == "motherboard":
+            mb_tokens = _ram_generation_tokens(cand.get("specs", {}).get("ram_type"))
+            if len(mb_tokens) != 1:
+                continue
         compat = evaluate_component_compatibility(cand, test_build)
         if compat["status"] != "incompatible":
             best_p = choose_best_price(cand["component_id"], catalog.prices_lookup, prefer_available=True)
@@ -375,6 +385,156 @@ def _find_alternatives(
                 break
 
     return compatible_alts
+
+
+def _is_ram_compatible_with_system(
+    ram_cand: Dict[str, Any],
+    context: Dict[str, Dict[str, Any]],
+) -> Tuple[bool, bool]:
+    """
+    Validates a RAM candidate strictly against motherboard (authoritative) and CPU (additional).
+    Returns (is_compatible, unknown_motherboard_spec).
+    """
+    ram_specs = parse_specs(ram_cand.get("specs_json", ram_cand.get("specs", {})))
+    ram_tokens = _ram_generation_tokens(ram_specs.get("ram_type"))
+    if len(ram_tokens) != 1:
+        return False, False
+
+    mb = context.get("motherboard")
+    cpu = context.get("cpu")
+
+    if not mb:
+        # Motherboard determines physical RAM slot standard; missing motherboard cannot confirm compatibility.
+        return False, True
+
+    mb_specs = parse_specs(mb.get("specs_json", mb.get("specs", {})))
+    mb_ram = check_motherboard_ram(mb_specs, ram_specs)
+    if mb_ram.status == "incompatible":
+        return False, False
+    if mb_ram.status == "unknown":
+        mb_tokens = _ram_generation_tokens(mb_specs.get("ram_type"))
+        if len(mb_tokens) != 1:
+            return False, True
+        return False, False
+
+    if cpu:
+        cpu_specs = parse_specs(cpu.get("specs_json", cpu.get("specs", {})))
+        full_ram = check_cpu_motherboard_ram(cpu_specs, mb_specs, ram_specs)
+        if full_ram.status == "incompatible":
+            return False, False
+
+    compat = evaluate_component_compatibility(ram_cand, context)
+    if compat.get("status") == "incompatible":
+        return False, False
+    return True, False
+
+
+_DEPENDENCY_CHECK_ORDER = ("motherboard", "ram", "cpu", "cooler", "storage", "gpu", "psu", "case")
+
+
+def _component_incompatibilities(
+    cat: str,
+    comp: Dict[str, Any],
+    components: Dict[str, Dict[str, Any]],
+) -> List[str]:
+    """Collects non-PSU false-positive compatibility failures for `cat` against `components`."""
+    incompat_reasons: List[str] = []
+    res_forward = evaluate_component_compatibility(comp, components)
+    for chk in res_forward.get("checks", []):
+        if chk.get("status") == "incompatible":
+            pair_name = chk.get("pair", "")
+            if cat != "psu" and pair_name.startswith("PSU"):
+                continue
+            incompat_reasons.append(chk.get("reason", "Incompatible pairing"))
+
+    for other_cat, other_comp in components.items():
+        if other_cat != cat and not other_comp.get("_reusable", False):
+            res_back = evaluate_component_compatibility(other_comp, {cat: comp})
+            for chk in res_back.get("checks", []):
+                if chk.get("status") == "incompatible":
+                    pair_name = chk.get("pair", "")
+                    if cat != "psu" and pair_name.startswith("PSU"):
+                        continue
+                    reason = chk.get("reason", "Incompatible pairing")
+                    if reason not in incompat_reasons:
+                        incompat_reasons.append(reason)
+    return incompat_reasons
+
+
+def _resolve_upgrade_dependencies(
+    components: Dict[str, Dict[str, Any]],
+    catalog: CatalogService,
+    perf_service: Any,
+    pre_resolved: Optional[set] = None,
+    pre_unresolved: Optional[List[str]] = None,
+    exclude_cat: Optional[str] = None,
+    include_active_roles: bool = False,
+) -> Tuple[int, set, List[str]]:
+    """Bounded multi-pass dependency resolver shared by upgrade generation and replacement."""
+    resolved_dependencies: set = set(pre_resolved or set())
+    locked_unresolved = set(pre_unresolved or [])
+    unresolved_categories: List[str] = list(pre_unresolved or [])
+    added_cost = 0
+    order_rank = {c: idx for idx, c in enumerate(_DEPENDENCY_CHECK_ORDER)}
+
+    for _pass_num in range(1, 4):
+        changed_in_pass = False
+        recheck_cats = [
+            cat for cat, comp in components.items()
+            if cat != exclude_cat
+            and cat not in resolved_dependencies
+            and (
+                comp.get("_reusable") is True
+                or (include_active_roles and comp.get("upgrade_role") in ("dependency", "primary"))
+            )
+        ]
+        recheck_cats.sort(key=lambda c: order_rank.get(c, 99))
+
+        for cat in recheck_cats:
+            comp = components[cat]
+            incompat_reasons = _component_incompatibilities(cat, comp, components)
+            if incompat_reasons:
+                reason_text = "; ".join(incompat_reasons)
+                dep_cand = _find_compatible_dependency_candidate(cat, components, catalog)
+                if dep_cand:
+                    prev_role = comp.get("upgrade_role")
+                    enr_cand = _enrich_component_metadata(dep_cand, catalog, perf_service)
+                    enr_cand["_reusable"] = False
+                    enr_cand["upgrade_role"] = "primary" if (include_active_roles and prev_role == "primary") else "dependency"
+                    enr_cand["dependency_reason"] = f"Required replacement: {reason_text}"
+                    enr_cand["alternatives"] = _find_alternatives(cat, dep_cand, components, catalog, limit=4)
+                    components[cat] = enr_cand
+                    added_cost += enr_cand["price"] or 0
+                    resolved_dependencies.add(cat)
+                    if cat in unresolved_categories and cat not in locked_unresolved:
+                        unresolved_categories.remove(cat)
+                    changed_in_pass = True
+                    logger.info("Resolved dependency for %s: %s (Reason: %s)", cat, enr_cand["name"], reason_text)
+                else:
+                    comp["upgrade_role"] = "unresolved"
+                    comp["dependency_reason"] = f"Unresolved incompatibility: {reason_text}"
+                    if cat not in unresolved_categories:
+                        unresolved_categories.append(cat)
+                    logger.warning("No compatible candidate found in catalog for dependent %s: %s", cat, reason_text)
+            elif cat in unresolved_categories and cat not in locked_unresolved:
+                unresolved_categories.remove(cat)
+                comp["upgrade_role"] = "retained" if comp.get("_reusable") else "primary"
+                comp["dependency_reason"] = None
+
+        if not changed_in_pass:
+            break
+
+    # Clear any provisional unresolved flags resolved later in the same pass
+    for cat in list(unresolved_categories):
+        if cat in locked_unresolved or cat not in components:
+            continue
+        comp = components[cat]
+        if not _component_incompatibilities(cat, comp, components):
+            unresolved_categories.remove(cat)
+            comp["upgrade_role"] = "retained" if comp.get("_reusable") else "primary"
+            comp["dependency_reason"] = None
+
+    return added_cost, resolved_dependencies, unresolved_categories
 
 
 def _find_compatible_dependency_candidate(
@@ -394,12 +554,17 @@ def _find_compatible_dependency_candidate(
 
     # Pass 1: strictly compatible with all current components (including retained ones)
     for cand in candidates:
-        if cat == "motherboard" and cpu_rt:
-            cand_rt = cand.get("specs", {}).get("ram_type")
-            if cand_rt:
-                cpu_rt_set = {t.strip().upper() for t in str(cpu_rt).split("/") if t.strip()}
-                cand_rt_set = {t.strip().upper() for t in str(cand_rt).split("/") if t.strip()}
-                if cpu_rt_set and cand_rt_set and not (cpu_rt_set & cand_rt_set):
+        if cat == "ram":
+            is_ram_ok, _ = _is_ram_compatible_with_system(cand, proposed_components)
+            if not is_ram_ok:
+                continue
+        elif cat == "motherboard":
+            cand_rt_tokens = _ram_generation_tokens(cand.get("specs", {}).get("ram_type"))
+            if cand_rt_tokens and len(cand_rt_tokens) != 1:
+                continue
+            if cpu_rt:
+                cpu_rt_set = _ram_generation_tokens(cpu_rt)
+                if cpu_rt_set and cand_rt_tokens and not (cpu_rt_set & cand_rt_tokens):
                     continue
 
         test_build = dict(proposed_components)
@@ -425,13 +590,13 @@ def _find_compatible_dependency_candidate(
     if cat == "motherboard" and proposed_components.get("ram", {}).get("_reusable"):
         test_without_retained_ram = {k: v for k, v in proposed_components.items() if k != "ram"}
         for cand in candidates:
+            cand_rt_tokens = _ram_generation_tokens(cand.get("specs", {}).get("ram_type"))
+            if cand_rt_tokens and len(cand_rt_tokens) != 1:
+                continue
             if cpu_rt:
-                cand_rt = cand.get("specs", {}).get("ram_type")
-                if cand_rt:
-                    cpu_rt_set = {t.strip().upper() for t in str(cpu_rt).split("/") if t.strip()}
-                    cand_rt_set = {t.strip().upper() for t in str(cand_rt).split("/") if t.strip()}
-                    if cpu_rt_set and cand_rt_set and not (cpu_rt_set & cand_rt_set):
-                        continue
+                cpu_rt_set = _ram_generation_tokens(cpu_rt)
+                if cpu_rt_set and cand_rt_tokens and not (cpu_rt_set & cand_rt_tokens):
+                    continue
 
             test_build = dict(test_without_retained_ram)
             test_build[cat] = cand
@@ -1475,60 +1640,76 @@ def generate_upgrade_recommendation(
         subset = baseline_df[baseline_df["category"].str.casefold() == cat]
         matched_row = None
 
-        preferred_ram = "DDR4" if "ddr4" in val.lower() else ("DDR5" if "ddr5" in val.lower() else None)
+        _ram_match = re.search(r"ddr([345])(?![0-9])", val.casefold())
+        preferred_ram = f"DDR{_ram_match.group(1)}" if _ram_match else None
+        preferred_ram_tok = preferred_ram.casefold() if preferred_ram else None
         preferred_socket = None
         for s in ["AM5", "AM4", "LGA1700", "LGA1200", "LGA1151"]:
-            if s.lower() in val.lower():
+            if re.search(rf"(?<![a-z0-9]){re.escape(s.lower())}(?![a-z0-9])", val.casefold()):
                 preferred_socket = s
                 break
 
-        # Pass 1: exact match with qualifiers
-        for _, row in subset.iterrows():
-            m_str = (str(row.get("brand", "")) + " " + str(row.get("model", ""))).lower()
-            sp = parse_specs(row.get("specs_json", {}))
-            if preferred_ram and sp.get("ram_type", "").upper() != preferred_ram:
-                continue
-            if preferred_socket and sp.get("socket", "").upper() != preferred_socket:
-                continue
-            if val.lower() in m_str or all(w in m_str for w in val.lower().split()):
-                matched_row = row.to_dict()
-                break
+        def _row_matches_qualifiers(sp_dict: Dict[str, Any]) -> bool:
+            if preferred_ram_tok:
+                rt_toks = _ram_generation_tokens(sp_dict.get("ram_type"))
+                if cat == "cpu":
+                    if rt_toks and preferred_ram_tok not in rt_toks:
+                        return False
+                elif rt_toks != {preferred_ram_tok}:
+                    return False
+            if preferred_socket:
+                sock_val = str(sp_dict.get("socket", "")).strip().upper()
+                if sock_val != preferred_socket.upper():
+                    return False
+            return True
 
-        # Pass 2: relaxed match
+        # Pass 1: scored match respecting RAM generation and socket qualifiers
+        val_l = val.strip().casefold()
+        pass1_matches: List[Tuple[int, int, Dict[str, Any]]] = []
+        for _, row in subset.iterrows():
+            model_l = str(row.get("model", "")).strip().casefold()
+            m_str = (str(row.get("brand", "")) + " " + str(row.get("model", ""))).strip().casefold()
+            sp = parse_specs(row.get("specs_json", {}))
+            if not _row_matches_qualifiers(sp):
+                continue
+            if val_l == model_l or val_l == m_str:
+                pass1_matches.append((0, len(m_str), row.to_dict()))
+            elif re.search(rf"(?<![a-z0-9]){re.escape(val_l)}(?![a-z0-9])", m_str):
+                pass1_matches.append((1, len(m_str), row.to_dict()))
+            elif val_l in m_str:
+                pass1_matches.append((2, len(m_str), row.to_dict()))
+            elif all(w in m_str for w in val_l.split()):
+                pass1_matches.append((3, len(m_str), row.to_dict()))
+
+        if pass1_matches:
+            pass1_matches.sort(key=lambda item: (item[0], item[1]))
+            matched_row = pass1_matches[0][2]
+
+        # Pass 2: relaxed substring match (still rejecting qualifier conflicts)
         if not matched_row:
             matches = subset[
-                subset["brand"].str.contains(val, case=False, na=False) |
-                subset["model"].str.contains(val, case=False, na=False)
+                subset["brand"].str.contains(val, case=False, na=False, regex=False) |
+                subset["model"].str.contains(val, case=False, na=False, regex=False)
             ]
             if not matches.empty:
-                # If preferred qualifier exists, try to find matching row among matches
-                if preferred_ram or preferred_socket:
-                    for _, r in matches.iterrows():
-                        sp = parse_specs(r.get("specs_json", {}))
-                        if preferred_ram and sp.get("ram_type", "").upper() == preferred_ram:
-                            matched_row = r.to_dict()
-                            break
-                        if preferred_socket and sp.get("socket", "").upper() == preferred_socket:
-                            matched_row = r.to_dict()
-                            break
-                if not matched_row:
-                    matched_row = matches.iloc[0].to_dict()
+                for _, r in matches.iterrows():
+                    sp = parse_specs(r.get("specs_json", {}))
+                    if _row_matches_qualifiers(sp):
+                        matched_row = r.to_dict()
+                        break
 
         if matched_row:
             existing_resolved[cat] = _enrich_component_metadata(matched_row, catalog, perf_service)
         else:
             custom_specs: Dict[str, Any] = {}
-            import re
             if cat == "psu":
-                m = re.search(r'(\d{3,4})\s*[wW]', val)
+                m = re.search(r"(\d{3,4})\s*[wW]", val)
                 if m:
                     custom_specs["wattage_w"] = int(m.group(1))
-            elif cat == "ram":
-                if preferred_ram:
-                    custom_specs["ram_type"] = preferred_ram
-            elif cat in ("cpu", "motherboard"):
-                if preferred_socket:
-                    custom_specs["socket"] = preferred_socket
+            if cat in ("ram", "motherboard", "cpu") and preferred_ram:
+                custom_specs["ram_type"] = preferred_ram
+            if cat in ("cpu", "motherboard") and preferred_socket:
+                custom_specs["socket"] = preferred_socket
             existing_resolved[cat] = {
                 "component_id": f"custom_{cat}",
                 "category": cat,
@@ -1561,6 +1742,10 @@ def generate_upgrade_recommendation(
     proposed_components: Dict[str, Dict[str, Any]] = {}
     total_upgrade_cost = 0
     deltas: Dict[str, Any] = {}
+    pre_resolved_dependencies: set = set()
+    pre_unresolved_categories: list = []
+    ram_unknown_reasons: list = []
+    notes: list = []
 
     # Retain components not being upgraded
     for cat in ALL_UPGRADE_CATEGORIES:
@@ -1700,16 +1885,28 @@ def generate_upgrade_recommendation(
 
         elif target_cat == "ram":
             mb = proposed_components.get("motherboard") or existing_resolved.get("motherboard")
-            candidates_ram = []
+            cpu = proposed_components.get("cpu") or existing_resolved.get("cpu")
+            ram_context: Dict[str, Dict[str, Any]] = {}
+            if mb:
+                ram_context["motherboard"] = mb
+            if cpu:
+                ram_context["cpu"] = cpu
+
+            all_gen_compatible = []
+            in_budget_compatible = []
+            unknown_mb_spec = False
+
             for c in candidates:
-                if c["price"] <= max_target_budget:
-                    if mb:
-                        compat = evaluate_component_compatibility(c, {"motherboard": mb})
-                        if compat["status"] != "incompatible":
-                            candidates_ram.append(c)
-                    else:
-                        candidates_ram.append(c)
-            best_cand = candidates_ram[-1] if candidates_ram else (candidates[0] if candidates else None)
+                is_ok, is_unknown_mb = _is_ram_compatible_with_system(c, ram_context)
+                if is_unknown_mb:
+                    unknown_mb_spec = True
+                    break
+                if is_ok:
+                    all_gen_compatible.append(c)
+                    if c["price"] <= max_target_budget:
+                        in_budget_compatible.append(c)
+
+            best_cand = in_budget_compatible[-1] if in_budget_compatible else None
             if best_cand:
                 enr = _enrich_component_metadata(best_cand, catalog, perf_service)
                 enr["_reusable"] = False
@@ -1718,6 +1915,44 @@ def generate_upgrade_recommendation(
                 enr["alternatives"] = _find_alternatives(target_cat, best_cand, proposed_components, catalog, limit=4)
                 proposed_components[target_cat] = enr
                 total_upgrade_cost += enr["price"] or 0
+            else:
+                if target_cat in existing_resolved:
+                    ret_ram = dict(existing_resolved[target_cat])
+                    ret_ram["_reusable"] = True
+                    ret_ram["price"] = 0
+                    ret_ram["availability"] = "installed"
+                    proposed_components[target_cat] = ret_ram
+
+                if unknown_mb_spec:
+                    no_ram_reason = (
+                        "Motherboard memory generation specification is missing or ambiguous; "
+                        "cannot confirm whether DDR4 or DDR5 RAM is compatible."
+                    )
+                    ram_unknown_reasons.append(no_ram_reason)
+                    if target_cat in proposed_components:
+                        proposed_components[target_cat]["upgrade_role"] = "retained"
+                        proposed_components[target_cat]["dependency_reason"] = no_ram_reason
+                else:
+                    mb_rt_label = str(mb.get("specs", {}).get("ram_type", "")).strip() if mb else ""
+                    mb_rt_display = mb_rt_label or "motherboard-compatible"
+                    if not all_gen_compatible:
+                        no_ram_reason = (
+                            f"No compatible {mb_rt_display} RAM upgrade candidates exist in catalog "
+                            "matching the motherboard and CPU requirements."
+                        )
+                    else:
+                        min_compat_price = min(c["price"] for c in all_gen_compatible)
+                        no_ram_reason = (
+                            f"No compatible {mb_rt_display} RAM upgrade candidates fit within budget ₹{int(max_target_budget):,} "
+                            f"(cheapest compatible {mb_rt_display} kit costs ₹{int(min_compat_price):,})."
+                        )
+                    if target_cat in proposed_components:
+                        proposed_components[target_cat]["upgrade_role"] = "unresolved"
+                        proposed_components[target_cat]["dependency_reason"] = no_ram_reason
+                    if target_cat not in pre_unresolved_categories:
+                        pre_unresolved_categories.append(target_cat)
+                    pre_resolved_dependencies.add(target_cat)
+                    notes.append(no_ram_reason)
 
         elif target_cat == "storage":
             candidates_st = [c for c in candidates if c["price"] <= min(remaining_upgrade_budget, target_budget * 1.2 if len(upgrade_targets) > 1 else budget_inr)] or candidates
@@ -1732,63 +1967,15 @@ def generate_upgrade_recommendation(
                 total_upgrade_cost += enr["price"] or 0
 
     # Bounded Dependency Resolution Loop (Passes 1..3 with cycle detection)
-    max_passes = 3
-    resolved_dependencies: set = set()
-    unresolved_categories: list = []
-    notes: list = []
-
-    for pass_num in range(1, max_passes + 1):
-        changed_in_pass = False
-        retained_cats = [
-            cat for cat, comp in proposed_components.items()
-            if comp.get("_reusable") is True and cat not in resolved_dependencies
-        ]
-
-        for cat in retained_cats:
-            comp = proposed_components[cat]
-            res_forward = evaluate_component_compatibility(comp, proposed_components)
-            incompat_reasons = []
-            for chk in res_forward.get("checks", []):
-                if chk.get("status") == "incompatible":
-                    pair_name = chk.get("pair", "")
-                    if cat != "psu" and pair_name.startswith("PSU"):
-                        continue
-                    incompat_reasons.append(chk.get("reason", "Incompatible pairing"))
-
-            for other_cat, other_comp in proposed_components.items():
-                if other_cat != cat and not other_comp.get("_reusable", False):
-                    res_back = evaluate_component_compatibility(other_comp, {cat: comp})
-                    for chk in res_back.get("checks", []):
-                        if chk.get("status") == "incompatible":
-                            pair_name = chk.get("pair", "")
-                            if cat != "psu" and pair_name.startswith("PSU"):
-                                continue
-                            if chk.get("reason") not in incompat_reasons:
-                                incompat_reasons.append(chk.get("reason", "Incompatible pairing"))
-
-            if incompat_reasons:
-                reason_text = "; ".join(incompat_reasons)
-                dep_cand = _find_compatible_dependency_candidate(cat, proposed_components, catalog)
-                if dep_cand:
-                    enr_cand = _enrich_component_metadata(dep_cand, catalog, perf_service)
-                    enr_cand["_reusable"] = False
-                    enr_cand["upgrade_role"] = "dependency"
-                    enr_cand["dependency_reason"] = f"Required replacement: {reason_text}"
-                    enr_cand["alternatives"] = _find_alternatives(cat, dep_cand, proposed_components, catalog, limit=4)
-                    proposed_components[cat] = enr_cand
-                    total_upgrade_cost += enr_cand["price"] or 0
-                    resolved_dependencies.add(cat)
-                    changed_in_pass = True
-                    logger.info("Resolved dependency for %s: %s (Reason: %s)", cat, enr_cand["name"], reason_text)
-                else:
-                    comp["upgrade_role"] = "unresolved"
-                    comp["dependency_reason"] = f"Unresolved incompatibility: {reason_text}"
-                    if cat not in unresolved_categories:
-                        unresolved_categories.append(cat)
-                    logger.warning("No compatible candidate found in catalog for dependent %s: %s", cat, reason_text)
-
-        if not changed_in_pass:
-            break
+    added_dep_cost, resolved_dependencies, unresolved_categories = _resolve_upgrade_dependencies(
+        proposed_components,
+        catalog,
+        perf_service,
+        pre_resolved=pre_resolved_dependencies,
+        pre_unresolved=pre_unresolved_categories,
+        include_active_roles=False,
+    )
+    total_upgrade_cost += added_dep_cost
 
     primary_categories = [cat for cat, c in proposed_components.items() if c.get("upgrade_role") == "primary"]
     dependent_categories = [cat for cat, c in proposed_components.items() if c.get("upgrade_role") == "dependency"]
@@ -1808,18 +1995,31 @@ def generate_upgrade_recommendation(
         )
 
     if unresolved_categories:
-        notes.append(
+        unresolved_msg = (
             f"Hardware incompatibility could not be resolved for {', '.join(c.upper() for c in unresolved_categories)} "
             "due to lack of matching parts in catalog."
         )
+        if unresolved_msg not in notes:
+            notes.append(unresolved_msg)
+
+    for r_note in ram_unknown_reasons:
+        if r_note not in notes:
+            notes.append(r_note)
 
     validation = validate_full_build(proposed_components)
+
+    has_unknown_ram_gen = bool(ram_unknown_reasons) or any(
+        chk.get("status") == "unknown" and "Memory Generation" in chk.get("pair", "")
+        for chk in validation.get("checks", [])
+    )
 
     overall_status = "compatible"
     if validation["status"] == "incompatible" or unresolved_categories:
         overall_status = "incompatible"
     elif remaining_budget < 0 or validation["status"] == "warning" or any(c.get("upgrade_role") == "warning" for c in proposed_components.values()):
         overall_status = "warning"
+    elif has_unknown_ram_gen:
+        overall_status = "unknown"
 
     nodes, edges = _build_upgrade_workflow_graph(
         existing=existing_resolved,
@@ -1846,11 +2046,13 @@ def generate_upgrade_recommendation(
         "remaining": remaining_budget,
         "goal": goal,
         "status": overall_status,
+        "validationStatus": validation["status"],
         "upgradedCategories": primary_categories + dependent_categories,
         "primaryCategories": primary_categories,
         "dependentCategories": dependent_categories,
         "retainedCategories": retained_categories,
         "unresolvedCategories": unresolved_categories,
+        "noCompatibleUpgrade": bool(unresolved_categories and not (primary_categories or dependent_categories)),
         "upgradeRoles": {cat: c.get("upgrade_role") for cat, c in proposed_components.items()},
         "deltas": deltas,
         "workloadComparison": workload_comparison,
@@ -1952,7 +2154,18 @@ def _build_upgrade_workflow_graph(
         edges.append(edge_data)
 
     y_mid = 340
-    compat_status = "compatible" if validation.get("status") == "compatible" else "warning"
+    v_status = validation.get("status")
+    if v_status == "incompatible":
+        compat_status = "incompatible"
+    elif v_status == "unknown" and any(
+        chk.get("status") == "unknown" and "Memory Generation" in chk.get("pair", "")
+        for chk in validation.get("checks", [])
+    ):
+        compat_status = "unknown"
+    elif v_status == "compatible":
+        compat_status = "compatible"
+    else:
+        compat_status = "warning"
 
     # Level 1 (Left): Existing PC Configuration
     add_node(
@@ -2058,7 +2271,8 @@ def _build_upgrade_workflow_graph(
     final_subtitle = f"₹{upgrade_cost:,} Total Cost"
     if remaining < 0:
         final_desc = f"Target: {goal}. Exceeds budget by ₹{abs(remaining):,}. Dependencies retained for safety."
-        compat_status = "warning"
+        if compat_status != "incompatible":
+            compat_status = "warning"
     else:
         final_desc = f"Target: {goal}. Remaining budget: ₹{remaining:,}."
 
@@ -2224,49 +2438,14 @@ def replace_component_in_workflow(
             components[category]["upgrade_role"] = "primary"
         components[category]["dependency_reason"] = None
 
-        # Re-run bounded dependency resolution loop on remaining retained components
-        resolved_dependencies: set = set()
-        for pass_num in range(1, 4):
-            changed = False
-            recheck_cats = [
-                cat for cat, comp in components.items()
-                if (comp.get("_reusable") is True or comp.get("upgrade_role") == "dependency")
-                and cat != category and cat not in resolved_dependencies
-            ]
-            for cat in recheck_cats:
-                comp = components[cat]
-                res_f = evaluate_component_compatibility(comp, components)
-                incompat_reasons = []
-                for chk in res_f.get("checks", []):
-                    if chk.get("status") == "incompatible":
-                        pair_name = chk.get("pair", "")
-                        if cat != "psu" and pair_name.startswith("PSU"):
-                            continue
-                        incompat_reasons.append(chk.get("reason", "Incompatible pairing"))
-                for oc, ocomp in components.items():
-                    if oc != cat and not ocomp.get("_reusable", False):
-                        res_b = evaluate_component_compatibility(ocomp, {cat: comp})
-                        for chk in res_b.get("checks", []):
-                            if chk.get("status") == "incompatible":
-                                pair_name = chk.get("pair", "")
-                                if cat != "psu" and pair_name.startswith("PSU"):
-                                    continue
-                                if chk.get("reason") not in incompat_reasons:
-                                    incompat_reasons.append(chk.get("reason", "Incompatible pairing"))
-
-                if incompat_reasons:
-                    dep_cand = _find_compatible_dependency_candidate(cat, components, catalog)
-                    if dep_cand:
-                        enr_cand = _enrich_component_metadata(dep_cand, catalog, perf_service)
-                        enr_cand["_reusable"] = False
-                        enr_cand["upgrade_role"] = "dependency"
-                        enr_cand["dependency_reason"] = f"Required replacement: {'; '.join(incompat_reasons)}"
-                        enr_cand["alternatives"] = _find_alternatives(cat, dep_cand, components, catalog, limit=4)
-                        components[cat] = enr_cand
-                        resolved_dependencies.add(cat)
-                        changed = True
-            if not changed:
-                break
+        # Re-run bounded dependency resolution loop on remaining components
+        _, resolved_dependencies, rep_unresolved = _resolve_upgrade_dependencies(
+            components,
+            catalog,
+            perf_service,
+            exclude_cat=category,
+            include_active_roles=True,
+        )
 
         validation = validate_full_build(components)
         total_cost = sum(c.get("price", 0) or 0 for c in components.values() if not c.get("_reusable", False))
@@ -2317,17 +2496,30 @@ def replace_component_in_workflow(
             workload_name=workload_profile.name,
         )
 
+        has_unknown_ram_gen = any(
+            chk.get("status") == "unknown" and "Memory Generation" in chk.get("pair", "")
+            for chk in validation.get("checks", [])
+        )
+        rep_status = "compatible"
+        if validation["status"] == "incompatible" or rep_unresolved:
+            rep_status = "incompatible"
+        elif (budget - total_cost) < 0 or validation["status"] == "warning":
+            rep_status = "warning"
+        elif has_unknown_ram_gen:
+            rep_status = "unknown"
+
         summary = {
             "total": total_cost,
             "budget": budget,
             "remaining": budget - total_cost,
-            "status": "compatible" if validation["status"] == "compatible" else "warning",
+            "status": rep_status,
             "validationStatus": validation["status"],
             "checksCount": len(validation["checks"]),
             "upgradedCategories": primary_cats + dep_cats,
             "primaryCategories": primary_cats,
             "dependentCategories": dep_cats,
             "retainedCategories": ret_cats,
+            "unresolvedCategories": rep_unresolved,
             "upgradeRoles": {cat: c.get("upgrade_role") for cat, c in components.items()},
             "deltas": deltas,
             "workloadComparison": workload_comparison,
