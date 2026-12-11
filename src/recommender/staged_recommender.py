@@ -451,6 +451,36 @@ def _find_compatible_dependency_candidate(
     return None
 
 
+def _cpu_has_igpu(cpu_item: Dict[str, Any]) -> bool:
+    """Returns True when the CPU specs indicate an integrated graphics unit."""
+    igpu = cpu_item.get("specs", {}).get("integrated_graphics")
+    if igpu is None or isinstance(igpu, bool):
+        return bool(igpu)
+    return str(igpu).strip().casefold() not in {"", "none", "null", "false", "no", "n/a", "0"}
+
+
+def _insufficient_budget_response(
+    budget_inr: int, usage_label: str, min_cost: Optional[int]
+) -> Dict[str, Any]:
+    msg = (
+        f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {usage_label} build (minimum compatible build totals ₹{min_cost:,})."
+        if min_cost is not None
+        else f"No complete compatible {usage_label} PC configuration is currently available in the priced catalog."
+    )
+    return {
+        "error": True,
+        "message": msg,
+        "nodes": [],
+        "edges": [],
+        "summary": {
+            "total": min_cost or 0,
+            "minimumBuildCost": min_cost,
+            "budget": budget_inr,
+            "status": "insufficient_budget",
+        },
+    }
+
+
 def _ram_type_tokens(raw_val: Any) -> set[str]:
     """Splits a component RAM generation specification like 'DDR4/DDR5' into normalized tokens."""
     return {tok.strip().casefold() for tok in str(raw_val or "").split("/") if tok.strip()}
@@ -652,13 +682,20 @@ def generate_build_recommendation(
         core_cost = cpu_item["price"] + (gpu_item["price"] if gpu_item is not None else 0)
         return sum(v["price"] for v in min_build.values()) - core_cost
 
-    def _find_minimum_compatible_catalog_build() -> Optional[Tuple[int, Dict[str, Dict[str, Any]]]]:
-        best_res: Optional[Tuple[int, Dict[str, Dict[str, Any]]]] = None
+    def _find_minimum_compatible_catalog_build(
+        with_gpu: Optional[bool] = None,
+        require_igpu: bool = False,
+    ) -> Optional[Tuple[int, Dict[str, Dict[str, Any]]]]:
+        use_gpu = (needs_gpu and "gpu" in weights) if with_gpu is None else with_gpu
+        cpu_candidates = [c for c in priced_cpus if not require_igpu or _cpu_has_igpu(c)][:25]
         gpu_candidates: List[Optional[Dict[str, Any]]] = (
-            priced_gpus[:15] if (needs_gpu and "gpu" in weights) else [None]
+            priced_gpus[:15] if use_gpu else [None]
         )
+        if not cpu_candidates or (use_gpu and not gpu_candidates):
+            return None
+        best_res: Optional[Tuple[int, Dict[str, Dict[str, Any]]]] = None
         cheapest_gpu = gpu_candidates[0]["price"] if (gpu_candidates and gpu_candidates[0] is not None) else 0
-        for cpu_item in priced_cpus[:25]:
+        for cpu_item in cpu_candidates:
             if best_res is not None and (cpu_item["price"] + cheapest_gpu + global_min_supporting) >= best_res[0]:
                 break
             for gpu_item in gpu_candidates:
@@ -672,38 +709,6 @@ def generate_build_recommendation(
                 if best_res is None or total < best_res[0]:
                     best_res = (total, build)
         return best_res
-
-    cheapest_pair_floor = (
-        priced_cpus[0]["price"]
-        + (priced_gpus[0]["price"] if (needs_gpu and "gpu" in weights and priced_gpus) else 0)
-        + global_min_supporting
-    )
-    min_catalog_result: Optional[Tuple[int, Dict[str, Dict[str, Any]]]] = None
-    if budget_inr < cheapest_pair_floor:
-        min_catalog_result = _find_minimum_compatible_catalog_build()
-        min_cost = min_catalog_result[0] if min_catalog_result is not None else None
-        return {
-            "error": True,
-            "message": (
-                f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
-                if min_cost is not None
-                else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
-            ),
-            "nodes": [],
-            "edges": [],
-            "summary": {
-                "total": min_cost or 0,
-                "minimumBuildCost": min_cost,
-                "budget": budget_inr,
-                "status": "insufficient_budget",
-            },
-        }
-
-    def _get_min_catalog_result() -> Optional[Tuple[int, Dict[str, Dict[str, Any]]]]:
-        nonlocal min_catalog_result
-        if min_catalog_result is None:
-            min_catalog_result = _find_minimum_compatible_catalog_build()
-        return min_catalog_result
 
     def _shortlist_candidates(items: List[Dict[str, Any]], cat_name: str, max_budget: float, limit: int = 12):
         scored_items = []
@@ -720,8 +725,6 @@ def generate_build_recommendation(
                 scored_items.append((has_ml, rel_tier, raw_sc, -it["price"], it, pred))
         if not scored_items:
             return []
-        # Include top performance, top value-for-money, AND cheapest feasible candidates
-        # so tight budgets near minimum build cost retain affordable CPU/GPU options.
         by_perf = sorted(scored_items, key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
         by_value = sorted(scored_items, key=lambda x: (x[0], x[1], x[2] / max(1, x[4]["price"])), reverse=True)
         by_price = sorted(scored_items, key=lambda x: (x[4]["price"], -x[2]))
@@ -740,27 +743,29 @@ def generate_build_recommendation(
     best_gpu = None
     supporting_reserve = global_min_supporting
     combined_cpu_gpu_budget = max_pair_budget
+    min_compatible_build: Optional[Dict[str, Dict[str, Any]]] = None
 
     if needs_gpu and "gpu" in weights and priced_cpus and priced_gpus:
-        cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=12)
-        gpu_pool = _shortlist_candidates(priced_gpus, "gpu", max_pair_budget, limit=12)
-
+        cheapest_discrete_floor = priced_cpus[0]["price"] + priced_gpus[0]["price"] + global_min_supporting
         pair_candidates = []
-        for cpu_item, cpu_pred, c_ml, c_rel, c_raw in cpu_pool:
-            for gpu_item, gpu_pred, g_ml, g_rel, g_raw in gpu_pool:
-                pair_cost = cpu_item["price"] + gpu_item["price"]
-                if pair_cost > max_pair_budget:
-                    continue
-                supp_cost = _estimate_compatible_supporting_cost(cpu_item, gpu_item)
-                if supp_cost is None or (pair_cost + supp_cost) > budget_inr:
-                    continue
-                ws = compute_overall_workload_score(cpu_pred, gpu_pred, workload_profile.name)
-                ov_score = ws.get("overall_performance_score")
-                has_full_ml = 1 if (c_ml and g_ml and ov_score is not None) else 0
-                rel_ok = 1 if (c_rel and g_rel) else 0
-                fallback_sc = (c_raw * workload_profile.cpu_weight + g_raw * workload_profile.gpu_weight)
-                rank_val = ov_score if has_full_ml else fallback_sc
-                pair_candidates.append((has_full_ml, rel_ok, rank_val, -pair_cost, cpu_item, gpu_item, ws, supp_cost))
+        if budget_inr >= cheapest_discrete_floor:
+            cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=12)
+            gpu_pool = _shortlist_candidates(priced_gpus, "gpu", max_pair_budget, limit=12)
+            for cpu_item, cpu_pred, c_ml, c_rel, c_raw in cpu_pool:
+                for gpu_item, gpu_pred, g_ml, g_rel, g_raw in gpu_pool:
+                    pair_cost = cpu_item["price"] + gpu_item["price"]
+                    if pair_cost > max_pair_budget:
+                        continue
+                    supp_cost = _estimate_compatible_supporting_cost(cpu_item, gpu_item)
+                    if supp_cost is None or (pair_cost + supp_cost) > budget_inr:
+                        continue
+                    ws = compute_overall_workload_score(cpu_pred, gpu_pred, workload_profile.name)
+                    ov_score = ws.get("overall_performance_score")
+                    has_full_ml = 1 if (c_ml and g_ml and ov_score is not None) else 0
+                    rel_ok = 1 if (c_rel and g_rel) else 0
+                    fallback_sc = (c_raw * workload_profile.cpu_weight + g_raw * workload_profile.gpu_weight)
+                    rank_val = ov_score if has_full_ml else fallback_sc
+                    pair_candidates.append((has_full_ml, rel_ok, rank_val, -pair_cost, cpu_item, gpu_item, ws, supp_cost))
 
         if pair_candidates:
             pair_candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
@@ -772,29 +777,40 @@ def generate_build_recommendation(
                 f"reserving ₹{supporting_reserve:,} for compatible supporting components within ₹{budget_inr:,} budget."
             )
         else:
-            min_res = _get_min_catalog_result()
-            if min_res is None or budget_inr < min_res[0]:
-                min_cost = min_res[0] if min_res is not None else None
-                return {
-                    "error": True,
-                    "message": (
-                        f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
-                        if min_cost is not None
-                        else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
-                    ),
-                    "nodes": [],
-                    "edges": [],
-                    "summary": {
-                        "total": min_cost or 0,
-                        "minimumBuildCost": min_cost,
-                        "budget": budget_inr,
-                        "status": "insufficient_budget",
-                    },
-                }
-            best_cpu = min_res[1]["cpu"]
-            best_gpu = min_res[1].get("gpu")
-            supporting_reserve = min_res[0] - best_cpu["price"] - (best_gpu["price"] if best_gpu else 0)
-            combined_cpu_gpu_budget = max(0, budget_inr - supporting_reserve)
+            min_disc_res = _find_minimum_compatible_catalog_build(with_gpu=True)
+            if min_disc_res is not None and budget_inr >= min_disc_res[0]:
+                min_compatible_build = min_disc_res[1]
+                best_cpu = min_compatible_build["cpu"]
+                best_gpu = min_compatible_build.get("gpu")
+                supporting_reserve = min_disc_res[0] - best_cpu["price"] - (best_gpu["price"] if best_gpu else 0)
+                combined_cpu_gpu_budget = max(0, budget_inr - supporting_reserve)
+            else:
+                # Budget cannot fit a discrete GPU: fall back cleanly to an integrated-graphics APU build if affordable
+                min_igpu_res = _find_minimum_compatible_catalog_build(with_gpu=False, require_igpu=True)
+                if min_igpu_res is None or budget_inr < min_igpu_res[0]:
+                    min_cost = min_igpu_res[0] if min_igpu_res is not None else (min_disc_res[0] if min_disc_res else None)
+                    return _insufficient_budget_response(budget_inr, profile["label"], min_cost)
+                needs_gpu = False
+                min_compatible_build = min_igpu_res[1]
+                igpu_cpus = [c for c in priced_cpus if _cpu_has_igpu(c)]
+                igpu_pool = _shortlist_candidates(igpu_cpus, "cpu", max_pair_budget, limit=12)
+                feasible_igpus = []
+                for cpu_item, _, c_ml, c_rel, c_raw in igpu_pool:
+                    supp_cost = _estimate_compatible_supporting_cost(cpu_item, None)
+                    if supp_cost is not None and (cpu_item["price"] + supp_cost) <= budget_inr:
+                        feasible_igpus.append((c_ml, c_rel, c_raw, -cpu_item["price"], cpu_item, supp_cost))
+                if feasible_igpus:
+                    feasible_igpus.sort(key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
+                    best_cpu = feasible_igpus[0][4]
+                    supporting_reserve = feasible_igpus[0][5]
+                else:
+                    best_cpu = min_compatible_build["cpu"]
+                    supporting_reserve = min_igpu_res[0] - best_cpu["price"]
+                disc_note = f" (₹{min_disc_res[0]:,})" if min_disc_res is not None else ""
+                notes.append(
+                    f"Budget ₹{budget_inr:,} is below the cheapest discrete-GPU {profile['label']} build{disc_note}; "
+                    f"selected integrated-graphics APU ({best_cpu['name']}) within budget."
+                )
 
     if best_cpu is None:
         cpu_pool = _shortlist_candidates(priced_cpus, "cpu", max_pair_budget, limit=12)
@@ -808,28 +824,17 @@ def generate_build_recommendation(
             best_cpu = feasible_cpus[0][4]
             supporting_reserve = feasible_cpus[0][5]
         else:
-            min_res = _get_min_catalog_result()
+            min_res = _find_minimum_compatible_catalog_build(with_gpu=False)
             if min_res is None or budget_inr < min_res[0]:
                 min_cost = min_res[0] if min_res is not None else None
-                return {
-                    "error": True,
-                    "message": (
-                        f"Requested budget ₹{budget_inr:,} cannot accommodate a complete compatible {profile['label']} build (minimum compatible build totals ₹{min_cost:,})."
-                        if min_cost is not None
-                        else f"No complete compatible {profile['label']} PC configuration is currently available in the priced catalog."
-                    ),
-                    "nodes": [],
-                    "edges": [],
-                    "summary": {
-                        "total": min_cost or 0,
-                        "minimumBuildCost": min_cost,
-                        "budget": budget_inr,
-                        "status": "insufficient_budget",
-                    },
-                }
-            best_cpu = min_res[1]["cpu"]
+                return _insufficient_budget_response(budget_inr, profile["label"], min_cost)
+            min_compatible_build = min_res[1]
+            best_cpu = min_compatible_build["cpu"]
             supporting_reserve = min_res[0] - best_cpu["price"]
         notes.append(f"Selected {best_cpu['name']} based on {profile['label']} computing profile.")
+
+    if min_compatible_build is None:
+        min_compatible_build = _assemble_minimum_compatible_build(best_cpu, best_gpu) or {}
 
     selected["cpu"] = best_cpu
 

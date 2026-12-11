@@ -65,7 +65,7 @@ class Phase23BudgetOptimizationTests(unittest.TestCase):
         res = generate_build_recommendation("Gaming", 12000, catalog=self.catalog, perf_service=self.perf)
         self.assertTrue(res.get("error"))
         self.assertEqual(res["summary"]["status"], "insufficient_budget")
-        self.assertEqual(res["summary"]["minimumBuildCost"], 30030)
+        self.assertEqual(res["summary"]["minimumBuildCost"], 20040)
 
     def test_07_sub_30k_budgets_boundaries_and_empty_catalog_safety(self):
         from fastapi.testclient import TestClient
@@ -73,35 +73,19 @@ class Phase23BudgetOptimizationTests(unittest.TestCase):
 
         client = TestClient(app)
 
-        # General Purpose minimum compatible build is Rs.20,040 (no discrete GPU required below 45k)
-        gp_low = client.post("/api/build/recommend", json={"usage": "General Purpose", "budget": 20000})
-        self.assertEqual(gp_low.status_code, 400)
-        gp_body = gp_low.json()
-        self.assertEqual(gp_body["status"], "insufficient_budget")
-        self.assertEqual(gp_body["minimumBuildCost"], 20040)
-
-        for budget in (20040, 25000, 28000, 29999, 30000, 35000):
-            r = client.post("/api/build/recommend", json={"usage": "General Purpose", "budget": budget})
-            self.assertEqual(r.status_code, 200, f"General Purpose Rs.{budget} failed: {r.text}")
-            data = r.json()
-            self.assertLessEqual(data["summary"]["total"], budget)
-            self.assertEqual(
-                data["summary"]["total"],
-                sum(c["price"] for c in data["recommendationSnapshot"]["components"].values()),
-            )
-            self.assertNotEqual(data["summary"]["validationStatus"], "incompatible")
-
-        # Gaming & Productivity minimum compatible discrete-GPU build is Rs.30,030
-        for usage in ("Gaming", "Productivity"):
-            for budget in (15000, 20000, 25000, 28000, 29999, 30000):
+        # Below minimum compatible iGPU build cost (Rs.20,040) returns structured 400 across all workloads
+        for usage in ("Gaming", "Productivity", "General Purpose"):
+            for budget in (15000, 20000):
                 r = client.post("/api/build/recommend", json={"usage": usage, "budget": budget})
                 self.assertEqual(r.status_code, 400, f"{usage} Rs.{budget} should be insufficient_budget")
                 body = r.json()
                 self.assertEqual(body["status"], "insufficient_budget")
-                self.assertEqual(body["minimumBuildCost"], 30030)
-                self.assertIn("30,030", body["detail"])
+                self.assertEqual(body["minimumBuildCost"], 20040)
+                self.assertIn("20,040", body["detail"])
 
-            for budget in (30030, 35000, 40000):
+        # Rs.20,040 - Rs.30,000 (including Rs.29,000) succeeds cleanly within budget via iGPU APU fallback
+        for usage in ("Gaming", "Productivity", "General Purpose"):
+            for budget in (20040, 25000, 29000, 30000):
                 r = client.post("/api/build/recommend", json={"usage": usage, "budget": budget})
                 self.assertEqual(r.status_code, 200, f"{usage} Rs.{budget} failed: {r.text}")
                 data = r.json()
@@ -112,8 +96,22 @@ class Phase23BudgetOptimizationTests(unittest.TestCase):
                 )
                 self.assertNotEqual(data["summary"]["validationStatus"], "incompatible")
 
+            # Rs.30,030+ pairs a verified discrete GPU cleanly within budget
+            for budget in (30030, 35000, 40000):
+                r = client.post("/api/build/recommend", json={"usage": usage, "budget": budget})
+                self.assertEqual(r.status_code, 200, f"{usage} Rs.{budget} failed: {r.text}")
+                data = r.json()
+                self.assertLessEqual(data["summary"]["total"], budget)
+                self.assertEqual(
+                    data["summary"]["total"],
+                    sum(c["price"] for c in data["recommendationSnapshot"]["components"].values()),
+                )
+                self.assertNotEqual(data["summary"]["validationStatus"], "incompatible")
+                if usage in ("Gaming", "Productivity"):
+                    self.assertIn("gpu", data["recommendationSnapshot"]["components"])
+
         # Empty candidate pool must return structured insufficient_budget instead of crashing
-        for empty_cat in ("gpu", "cpu", "psu"):
+        for empty_cat in ("cpu", "psu"):
             cat_empty = copy.deepcopy(self.catalog)
             cat_empty.df_components = cat_empty.df_components[cat_empty.df_components["category"] != empty_cat]
             err_res = generate_build_recommendation("Gaming", 45000, catalog=cat_empty, perf_service=self.perf)

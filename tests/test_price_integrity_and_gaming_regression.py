@@ -127,9 +127,13 @@ class PriceIntegrityAndGamingRegressionTests(unittest.TestCase):
         self.assertNotIn("DS3_GPU_048", priced_ids)
 
     def test_04_budget_rejection_and_gaming_budgets_40k_60k_80k(self) -> None:
-        too_low = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 25000})
+        too_low = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 15000})
         self.assertEqual(too_low.status_code, 400)
         self.assertIn("cannot accommodate", too_low.json()["detail"].lower())
+
+        b29k = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": 29000})
+        self.assertEqual(b29k.status_code, 200, f"Failed for Gaming Rs.29000: {b29k.text}")
+        self.assertLessEqual(b29k.json()["summary"]["total"], 29000)
 
         for budget in (40000, 60000, 80000):
             resp = self.client.post("/api/build/recommend", json={"usage": "Gaming", "budget": budget})
