@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 from src.compatibility import (
+    _ram_generation_tokens,
     check_cooler_case,
     check_cooler_socket,
     check_cpu_motherboard,
@@ -70,6 +71,16 @@ def evaluate_component_compatibility(
         if mb_mode == "catalog" and ram_mode == "catalog":
             res = check_cpu_motherboard_ram(candidate_specs, mb_specs, ram_specs)
             checks.append({"pair": "CPU + Motherboard + RAM Memory Generation", "status": res.status, "reason": res.reason})
+        elif mb_mode == "catalog":
+            c_tokens = _ram_generation_tokens(candidate_specs.get("ram_type"))
+            mb_tokens = _ram_generation_tokens(mb_specs.get("ram_type"))
+            if c_tokens and mb_tokens:
+                if len(mb_tokens) != 1:
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "unknown", "reason": "Motherboard RAM generation specification is ambiguous."})
+                elif not (c_tokens & mb_tokens):
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "incompatible", "reason": f"CPU supports {candidate_specs.get('ram_type')} but motherboard specifies {mb_specs.get('ram_type')}."})
+                else:
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "compatible", "reason": f"CPU and motherboard support {mb_specs.get('ram_type')}."})
 
         if cooler_mode == "catalog":
             res = check_cooler_socket(cooler_specs, candidate_specs, mb_specs if mb_mode == "catalog" else None)
@@ -96,6 +107,16 @@ def evaluate_component_compatibility(
                 "status": "unknown",
                 "reason": "RAM specifications are unknown; memory generation compatibility cannot be confirmed.",
             })
+        elif cpu_mode == "catalog":
+            c_tokens = _ram_generation_tokens(cpu_specs.get("ram_type"))
+            mb_tokens = _ram_generation_tokens(candidate_specs.get("ram_type"))
+            if c_tokens and mb_tokens:
+                if len(mb_tokens) != 1:
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "unknown", "reason": "Motherboard RAM generation specification is ambiguous."})
+                elif not (c_tokens & mb_tokens):
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "incompatible", "reason": f"CPU supports {cpu_specs.get('ram_type')} but motherboard specifies {candidate_specs.get('ram_type')}."})
+                else:
+                    checks.append({"pair": "CPU + Motherboard Memory Generation", "status": "compatible", "reason": f"CPU and motherboard support {candidate_specs.get('ram_type')}."})
 
         if ram_mode == "catalog":
             res = check_motherboard_ram_capacity(candidate_specs, ram_specs)

@@ -260,6 +260,189 @@ class UpgradeRamCompatibilityTests(unittest.TestCase):
         self.assertEqual(updated["components"]["ram"]["specs"].get("ram_type"), "DDR5")
         self.assertNotEqual(updated["summary"]["status"], "incompatible")
 
+    def test_09_b450m_and_a520m_catalog_specs_and_pairwise_compatibility(self):
+        """Real catalog entries DS3_MB_037 (B450M-A PRO MAX II) and DS3_MB_052 (A520M-A PRO) enforce DDR4 only."""
+        baseline = self.catalog.get_upgrade_baseline_catalog_df()
+        b450_row = baseline[baseline["component_id"] == "DS3_MB_037"].iloc[0].to_dict()
+        a520_row = baseline[baseline["component_id"] == "DS3_MB_052"].iloc[0].to_dict()
+        ryzen_row = baseline[baseline["component_id"] == "CAND_CPU_021"].iloc[0].to_dict()
+
+        from src.recommender.catalog_data import parse_specs
+
+        b450_specs = parse_specs(b450_row["specs_json"])
+        a520_specs = parse_specs(a520_row["specs_json"])
+        ryzen_specs = parse_specs(ryzen_row["specs_json"])
+
+        self.assertEqual(b450_specs.get("ram_type"), "DDR4")
+        self.assertEqual(a520_specs.get("ram_type"), "DDR4")
+        self.assertEqual(ryzen_specs.get("ram_type"), "DDR4")
+
+        ddr4_ram = {"ram_type": "DDR4"}
+        ddr5_ram = {"ram_type": "DDR5"}
+
+        self.assertEqual(check_cpu_motherboard_ram(ryzen_specs, b450_specs, ddr4_ram).status, "compatible")
+        self.assertEqual(check_cpu_motherboard_ram(ryzen_specs, b450_specs, ddr5_ram).status, "incompatible")
+        self.assertEqual(check_cpu_motherboard_ram(ryzen_specs, a520_specs, ddr4_ram).status, "compatible")
+        self.assertEqual(check_cpu_motherboard_ram(ryzen_specs, a520_specs, ddr5_ram).status, "incompatible")
+
+    def test_10_b450m_with_ddr5_ram_retains_motherboard_and_replaces_ram_not_a520m(self):
+        """DDR4 B450M-A PRO MAX II must stay retained rather than swapping to DDR4 A520M-A PRO when RAM is DDR5."""
+        res = self.client.post(
+            "/api/upgrade/recommend",
+            json={
+                "existing": {
+                    "cpu": "AMD Ryzen 5 3600",
+                    "motherboard": "MSI B450M-A PRO MAX II",
+                    "ram": "16GB DDR5",
+                    "gpu": "GTX 1650",
+                    "psu": "550W",
+                },
+                "budget": 60000,
+                "goal": "Better Gaming Performance",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        snap = data["recommendationSnapshot"]
+
+        # Installed DDR5 RAM stays distinct in existing vs proposed DDR4 replacement
+        self.assertEqual(snap["existing"]["ram"]["specs"].get("ram_type"), "DDR5")
+        self.assertEqual(snap["proposed"]["motherboard"]["component_id"], "DS3_MB_037")
+        self.assertEqual(snap["proposed"]["motherboard"]["upgrade_role"], "retained")
+        self.assertNotEqual(snap["proposed"]["motherboard"]["component_id"], "DS3_MB_052")
+        self.assertEqual(snap["proposed"]["ram"]["specs"].get("ram_type"), "DDR4")
+        self.assertEqual(snap["proposed"]["ram"]["upgrade_role"], "dependency")
+        self.assertNotEqual(data["summary"]["status"], "incompatible")
+
+        ram_node = self._ram_node(data)
+        self.assertEqual(ram_node["data"]["specs"].get("ram_type"), "DDR4")
+        self.assertEqual(ram_node["data"]["upgrade_role"], "dependency")
+        self.assertIn("DDR5", str(ram_node["data"].get("baseline_name", "")))
+
+        # Dependency candidate search must not suggest replacing an already CPU-compatible motherboard
+        dep_mb = _find_compatible_dependency_candidate(
+            "motherboard",
+            {
+                "cpu": {"category": "cpu", "specs": {"socket": "AM4", "ram_type": "DDR4"}, "_reusable": True},
+                "motherboard": {"category": "motherboard", "specs": {"socket": "AM4", "ram_type": "DDR4"}, "_reusable": True},
+                "ram": {"category": "ram", "specs": {"ram_type": "DDR5"}, "_reusable": True},
+            },
+            self.catalog,
+        )
+        self.assertIsNone(dep_mb)
+
+    def test_11_b450m_unqualified_and_ram_upgrade_paths_select_ddr4_and_retain_board(self):
+        """Unqualified RAM strings on B450M-A PRO MAX II resolve to DDR4 and RAM upgrades pick DDR4 only."""
+        for ram_label in ("Corsair Vengeance 16GB", "Crucial", "Kingston Fury", "32GB"):
+            res = generate_upgrade_recommendation(
+                existing_hardware={
+                    "cpu": "AMD Ryzen 5 3600",
+                    "motherboard": "MSI B450M-A PRO MAX II",
+                    "ram": ram_label,
+                    "gpu": "GTX 1650",
+                    "psu": "550W",
+                },
+                budget_inr=40000,
+                goal="Better Gaming Performance",
+                catalog=self.catalog,
+            )
+            self.assertEqual(res["existing"]["ram"]["specs"].get("ram_type"), "DDR4", f"Failed for {ram_label}")
+            self.assertEqual(res["proposed"]["motherboard"]["component_id"], "DS3_MB_037")
+            self.assertEqual(res["proposed"]["motherboard"]["upgrade_role"], "retained")
+            self.assertEqual(res["summary"]["status"], "compatible")
+
+        # Goal = Upgrade RAM even when user typed DDR5 RAM on B450M-A PRO MAX II picks DDR4 RAM only
+        api_res = self.client.post(
+            "/api/upgrade/recommend",
+            json={
+                "existing": {
+                    "cpu": "AMD Ryzen 5 3600",
+                    "motherboard": "MSI B450M-A PRO MAX II",
+                    "ram": "16GB DDR5",
+                    "gpu": "GTX 1650",
+                    "psu": "550W",
+                },
+                "budget": 15000,
+                "goal": "Upgrade RAM",
+            },
+        )
+        self.assertEqual(api_res.status_code, 200)
+        data = api_res.json()
+        ram_node = self._ram_node(data)
+        self.assertEqual(ram_node["data"]["specs"].get("ram_type"), "DDR4")
+        self.assertEqual(ram_node["data"]["upgrade_role"], "primary")
+        self.assertEqual(data["recommendationSnapshot"]["proposed"]["motherboard"]["component_id"], "DS3_MB_037")
+        self.assertEqual(data["summary"]["status"], "compatible")
+
+    def test_12_b450m_no_ddr4_ram_available_returns_structured_no_compatible_upgrade(self):
+        """When zero DDR4 RAM kits exist, B450M-A PRO MAX II returns structured unresolved result without A520M swap."""
+        no_ddr4_ram_catalog = copy.copy(self.catalog)
+        df = self.catalog.df_components
+        no_ddr4_ram_catalog.df_components = df[
+            ~((df["category"].str.casefold() == "ram") & (df["specs_json"].str.contains("DDR4", case=False, na=False)))
+        ].copy()
+
+        res = generate_upgrade_recommendation(
+            existing_hardware={
+                "cpu": "AMD Ryzen 5 3600",
+                "motherboard": "MSI B450M-A PRO MAX II",
+                "ram": "16GB DDR4",
+                "gpu": "GTX 1650",
+                "psu": "550W",
+            },
+            budget_inr=20000,
+            goal="Upgrade RAM",
+            catalog=no_ddr4_ram_catalog,
+        )
+        self.assertEqual(res["summary"]["status"], "incompatible")
+        self.assertTrue(res["summary"].get("noCompatibleUpgrade"))
+        self.assertIn("ram", res["summary"]["unresolvedCategories"])
+        self.assertEqual(res["proposed"]["motherboard"]["component_id"], "DS3_MB_037")
+        self.assertNotEqual(res["proposed"]["ram"]["specs"].get("ram_type"), "DDR5")
+
+    def test_13_workflow_replace_ram_to_ddr5_on_b450m_never_swaps_to_a520m_or_marks_compatible(self):
+        """Manually replacing RAM to DDR5 on B450M-A PRO MAX II never proposes A520M-A PRO or reports compatible."""
+        initial = self.client.post(
+            "/api/upgrade/recommend",
+            json={
+                "existing": {
+                    "cpu": "AMD Ryzen 5 3600",
+                    "motherboard": "MSI B450M-A PRO MAX II",
+                    "ram": "16GB DDR4",
+                    "gpu": "GTX 1650",
+                    "psu": "Cooler Master MWE 650 Bronze",
+                },
+                "budget": 30000,
+                "goal": "Upgrade RAM",
+            },
+        )
+        self.assertEqual(initial.status_code, 200)
+        proj = initial.json()
+        snap = proj["recommendationSnapshot"]
+        ddr5_ram = next(
+            c
+            for _, c in self.catalog.df_components.iterrows()
+            if c["category"] == "ram"
+            and '"DDR5"' in str(c["specs_json"])
+            and self.catalog.has_valid_price(c["component_id"])
+            and self.catalog.get_market_status(c["component_id"]).get("lifecycle_status") != "DISCONTINUED"
+        )
+        updated = replace_component_in_workflow(
+            {
+                "mode": "upgrade",
+                "inputs": proj["inputs"],
+                "existing": snap["existing"],
+                "deltas": snap.get("deltas", {}),
+                "summary": snap["summary"],
+                "components": snap["proposed"],
+            },
+            "ram",
+            ddr5_ram["component_id"],
+            catalog=self.catalog,
+        )
+        self.assertEqual(updated["components"]["motherboard"]["component_id"], "DS3_MB_037")
+        self.assertEqual(updated["summary"]["status"], "incompatible")
+
 
 if __name__ == "__main__":
     unittest.main()

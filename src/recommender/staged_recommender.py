@@ -492,6 +492,16 @@ def _resolve_upgrade_dependencies(
 
         for cat in recheck_cats:
             comp = components[cat]
+            # If a retained motherboard already matches CPU and non-RAM components (no platform conflict),
+            # never replace the motherboard due to an incompatible retained RAM kit; resolve RAM instead.
+            if cat == "motherboard" and comp.get("_reusable") is True and "ram" in components:
+                non_ram_ctx = {
+                    k: v for k, v in components.items()
+                    if not (k == "ram" and v.get("_reusable") is True)
+                }
+                if not _component_incompatibilities("motherboard", comp, non_ram_ctx):
+                    continue
+
             incompat_reasons = _component_incompatibilities(cat, comp, components)
             if incompat_reasons:
                 reason_text = "; ".join(incompat_reasons)
@@ -586,9 +596,14 @@ def _find_compatible_dependency_candidate(
             return cand
 
     # Pass 2: if cat == 'motherboard' and retained RAM was the blocker, allow candidates
-    # where the motherboard matches CPU, allowing RAM to be resolved in the next pass.
+    # where the motherboard matches CPU ONLY when current motherboard truly conflicts with non-RAM parts
+    # (e.g., CPU socket or CPU memory generation changed). Never swap a DDR4 board for another DDR4 board
+    # just because retained RAM is wrong.
     if cat == "motherboard" and proposed_components.get("ram", {}).get("_reusable"):
         test_without_retained_ram = {k: v for k, v in proposed_components.items() if k != "ram"}
+        current_mb = proposed_components.get("motherboard")
+        if current_mb and not _component_incompatibilities("motherboard", current_mb, test_without_retained_ram):
+            return None
         for cand in candidates:
             cand_rt_tokens = _ram_generation_tokens(cand.get("specs", {}).get("ram_type"))
             if cand_rt_tokens and len(cand_rt_tokens) != 1:
@@ -1649,13 +1664,28 @@ def generate_upgrade_recommendation(
                 preferred_socket = s
                 break
 
-        def _row_matches_qualifiers(sp_dict: Dict[str, Any]) -> bool:
+        def _ram_spec_tokens(sp_dict: Dict[str, Any]) -> set[str]:
+            return _ram_generation_tokens(sp_dict.get("ram_type") or sp_dict.get("memory_type"))
+
+        platform_ram_toks: set[str] = set()
+        if cat == "ram" and not preferred_ram_tok:
+            anchor_mb = existing_resolved.get("motherboard")
+            anchor_cpu = existing_resolved.get("cpu")
+            if anchor_mb:
+                platform_ram_toks = _ram_spec_tokens(anchor_mb.get("specs", {}))
+            if not platform_ram_toks and anchor_cpu:
+                platform_ram_toks = _ram_spec_tokens(anchor_cpu.get("specs", {}))
+
+        def _row_matches_qualifiers(sp_dict: Dict[str, Any], enforce_platform_ram: bool = False) -> bool:
+            rt_toks = _ram_spec_tokens(sp_dict)
             if preferred_ram_tok:
-                rt_toks = _ram_generation_tokens(sp_dict.get("ram_type"))
                 if cat == "cpu":
                     if rt_toks and preferred_ram_tok not in rt_toks:
                         return False
                 elif rt_toks != {preferred_ram_tok}:
+                    return False
+            elif enforce_platform_ram and platform_ram_toks:
+                if not (rt_toks and (rt_toks & platform_ram_toks)):
                     return False
             if preferred_socket:
                 sock_val = str(sp_dict.get("socket", "")).strip().upper()
@@ -1663,40 +1693,53 @@ def generate_upgrade_recommendation(
                     return False
             return True
 
-        # Pass 1: scored match respecting RAM generation and socket qualifiers
-        val_l = val.strip().casefold()
-        pass1_matches: List[Tuple[int, int, Dict[str, Any]]] = []
-        for _, row in subset.iterrows():
-            model_l = str(row.get("model", "")).strip().casefold()
-            m_str = (str(row.get("brand", "")) + " " + str(row.get("model", ""))).strip().casefold()
-            sp = parse_specs(row.get("specs_json", {}))
-            if not _row_matches_qualifiers(sp):
-                continue
-            if val_l == model_l or val_l == m_str:
-                pass1_matches.append((0, len(m_str), row.to_dict()))
-            elif re.search(rf"(?<![a-z0-9]){re.escape(val_l)}(?![a-z0-9])", m_str):
-                pass1_matches.append((1, len(m_str), row.to_dict()))
-            elif val_l in m_str:
-                pass1_matches.append((2, len(m_str), row.to_dict()))
-            elif all(w in m_str for w in val_l.split()):
-                pass1_matches.append((3, len(m_str), row.to_dict()))
+        def _score_pass1(enforce_platform_ram: bool) -> Optional[Dict[str, Any]]:
+            val_l = val.strip().casefold()
+            scored: List[Tuple[int, int, Dict[str, Any]]] = []
+            for _, row in subset.iterrows():
+                model_l = str(row.get("model", "")).strip().casefold()
+                m_str = (str(row.get("brand", "")) + " " + str(row.get("model", ""))).strip().casefold()
+                sp = parse_specs(row.get("specs_json", {}))
+                if not _row_matches_qualifiers(sp, enforce_platform_ram=enforce_platform_ram):
+                    continue
+                if val_l == model_l or val_l == m_str:
+                    scored.append((0, len(m_str), row.to_dict()))
+                elif re.search(rf"(?<![a-z0-9]){re.escape(val_l)}(?![a-z0-9])", m_str):
+                    scored.append((1, len(m_str), row.to_dict()))
+                elif val_l in m_str:
+                    scored.append((2, len(m_str), row.to_dict()))
+                elif all(w in m_str for w in val_l.split()):
+                    scored.append((3, len(m_str), row.to_dict()))
+            if scored:
+                scored.sort(key=lambda item: (item[0], item[1]))
+                return scored[0][2]
+            return None
 
-        if pass1_matches:
-            pass1_matches.sort(key=lambda item: (item[0], item[1]))
-            matched_row = pass1_matches[0][2]
+        # Pass 1: scored match respecting explicit qualifiers and (when unqualified) platform DDR hint
+        if platform_ram_toks:
+            matched_row = _score_pass1(enforce_platform_ram=True)
+        if not matched_row:
+            matched_row = _score_pass1(enforce_platform_ram=False)
 
-        # Pass 2: relaxed substring match (still rejecting qualifier conflicts)
+        # Pass 2: relaxed substring match (still rejecting qualifier conflicts, preferring platform DDR hint)
         if not matched_row:
             matches = subset[
                 subset["brand"].str.contains(val, case=False, na=False, regex=False) |
                 subset["model"].str.contains(val, case=False, na=False, regex=False)
             ]
             if not matches.empty:
-                for _, r in matches.iterrows():
-                    sp = parse_specs(r.get("specs_json", {}))
-                    if _row_matches_qualifiers(sp):
-                        matched_row = r.to_dict()
-                        break
+                if platform_ram_toks:
+                    for _, r in matches.iterrows():
+                        sp = parse_specs(r.get("specs_json", {}))
+                        if _row_matches_qualifiers(sp, enforce_platform_ram=True):
+                            matched_row = r.to_dict()
+                            break
+                if not matched_row:
+                    for _, r in matches.iterrows():
+                        sp = parse_specs(r.get("specs_json", {}))
+                        if _row_matches_qualifiers(sp, enforce_platform_ram=False):
+                            matched_row = r.to_dict()
+                            break
 
         if matched_row:
             existing_resolved[cat] = _enrich_component_metadata(matched_row, catalog, perf_service)
