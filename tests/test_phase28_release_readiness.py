@@ -108,7 +108,7 @@ class Phase28ReleaseReadinessTests(unittest.TestCase):
         self.assertEqual(set(gpu_specs["component_id"]) - cids, set())
         self.assertEqual(set(gpu_tr["component_id"]) - (cids | set(gpu_exp["component_id"])), set())
         self.assertEqual(len(cpu_tr), 208)
-        self.assertEqual(len(gpu_tr), 160)
+        self.assertEqual(len(gpu_tr), 169)
 
         self.assertFalse(comp["component_id"].duplicated().any())
         self.assertFalse(prices["price_id"].duplicated().any())

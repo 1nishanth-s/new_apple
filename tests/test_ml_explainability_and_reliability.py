@@ -84,8 +84,8 @@ class Phase14MLEvaluationAndExplainabilityTests(unittest.TestCase):
             n_splits=4,
             preprocessor_builder=build_gpu_engineered_preprocessing_pipeline,
         )
-        self.assertEqual(res["sample_count"], 160)
-        self.assertEqual(res["group_count"], 45)
+        self.assertEqual(res["sample_count"], 169)
+        self.assertEqual(res["group_count"], 46)
         self.assertGreater(res["ridge_cv"]["r2_mean"], 0.85)
         self.assertLess(res["ridge_cv"]["mae_mean"], res["dummy_cv"]["mae_mean"])
         self.assertLess(res["ridge_holdout"]["mae"], res["dummy_holdout"]["mae"])
@@ -386,7 +386,17 @@ class Phase14ReliabilityAndIntegrationTests(unittest.TestCase):
         cat = CatalogService.get_instance()
         df = cat.get_active_components().set_index("component_id", drop=False)
 
-        for cid in ("gpu-intel-arc-b580-12gb", "CAND_GPU_144", "gpu-rx-9060-xt-16gb", "gpu-amd-radeon-rx-9060-xt-8gb"):
+        for cid in (
+            "gpu-intel-arc-b580-12gb",
+            "CAND_GPU_144",
+            "gpu-rx-9060-xt-16gb",
+            "gpu-amd-radeon-rx-9060-xt-8gb",
+            "DS3_GPU_036",
+            "CAND_GPU_079",
+            "CAND_GPU_005",
+            "CAND_GPU_131",
+            "CAND_GPU_069",
+        ):
             pred = self.service.predict_component(df.loc[cid].to_dict())
             self.assertEqual(pred["reliability_status"], STATUS_SUPPORTED, cid)
             self.assertEqual(pred["coverage_warnings"], [], cid)

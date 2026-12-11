@@ -86,7 +86,7 @@ class MlDatasetPreparationTests(unittest.TestCase):
         bench = pd.read_csv(BENCHMARKS_CSV)
         gpu_bench = bench[bench["benchmark_suite"] == "3DMark Time Spy"]
         self.assertEqual(len(gpu_bench), 127)
-        self.assertEqual(len(self.df_gpu), 160)
+        self.assertEqual(len(self.df_gpu), 169)
 
     def test_03_correct_benchmark_metric_selection(self):
         """3. Confirms correct metrics: Multi-Core Score for CPU, Graphics Score for GPU."""
@@ -109,7 +109,7 @@ class MlDatasetPreparationTests(unittest.TestCase):
         self.assertIn(GPU_TARGET, self.df_gpu.columns)
         self.assertEqual(self.df_gpu[GPU_TARGET].isnull().sum(), 0)
         self.assertTrue(all(self.df_gpu[GPU_TARGET] > 0))
-        self.assertEqual(self.df_gpu[GPU_TARGET].min(), 1115.0)
+        self.assertEqual(self.df_gpu[GPU_TARGET].min(), 1004.0)
         self.assertEqual(self.df_gpu[GPU_TARGET].max(), 51736.0)
 
     def test_05_valid_component_id_mapping(self):
@@ -155,7 +155,7 @@ class MlDatasetPreparationTests(unittest.TestCase):
         # GPU
         self.assertTrue(all(self.df_gpu["base_clock_mhz"] >= 900.0))
         self.assertTrue(all(self.df_gpu["boost_clock_mhz"] >= 1000.0))
-        self.assertTrue(all(self.df_gpu["board_power_w"] >= 50.0))
+        self.assertTrue(all(self.df_gpu["board_power_w"] >= 30.0))
 
     def test_08_correct_categorical_feature_extraction(self):
         """8. Confirms categorical features are properly formatted without empty strings."""
@@ -201,8 +201,8 @@ class MlDatasetPreparationTests(unittest.TestCase):
             extract_cpu_record_features(invalid_cpu)
 
     def test_11_missing_benchmark_target_exclusion(self):
-        """11. Confirms unbenchmarked production GPUs (41 components) are excluded and 33 external GPUs expand to 160 rows."""
-        self.assertEqual(len(self.df_gpu), 160)
+        """11. Confirms unbenchmarked production GPUs (41 components) are excluded and 42 external GPUs expand to 169 rows."""
+        self.assertEqual(len(self.df_gpu), 169)
         comp = pd.read_csv(COMPONENTS_CSV)
         total_gpus = len(comp[comp["category"] == "gpu"])
         self.assertEqual(total_gpus, 168)

@@ -154,6 +154,39 @@ def _qualifies_secondary_shoulder_support(
     return tail_count >= MIN_TAIL_SUPPORT_COUNT
 
 
+def _qualifies_empirical_quantile_step(
+    fval: float,
+    bounds: Dict[str, float],
+    ev: Optional[Dict[str, Any]],
+) -> bool:
+    """
+    Preserves the exact 5% empirical quantile mass on discrete feature plateaus
+    where linear quantile interpolation falls below a repeated boundary value
+    (e.g. 500W TGP backed by >=5% of training GPUs) without loosening the 5% cutoff.
+    """
+    if ev is None:
+        return False
+    tmin = float(bounds["min"])
+    tmax = float(bounds["max"])
+    p05 = float(bounds.get("p05", tmin))
+    p95 = float(bounds.get("p95", tmax))
+    bounds_match_training = (
+        abs(tmin - ev["min"]) <= 1e-6
+        and abs(tmax - ev["max"]) <= 1e-6
+        and abs(p05 - ev["p05"]) <= 1e-4
+        and abs(p95 - ev["p95"]) <= 1e-4
+    )
+    if not bounds_match_training:
+        return False
+    sorted_vals: Optional[Tuple[float, ...]] = ev.get("sorted_values")
+    if not sorted_vals:
+        return False
+    n = len(sorted_vals)
+    if fval < p05:
+        return (sum(1 for v in sorted_vals if v <= fval) / n) >= 0.05
+    return (sum(1 for v in sorted_vals if v >= fval) / n) >= 0.05
+
+
 def compute_training_coverage_profile(
     df: pd.DataFrame,
     numeric_features: List[str],
@@ -318,8 +351,10 @@ def assess_prediction_reliability(
             outside_warnings.append(
                 f"'{feat}' ({fval:g}) is outside the observed training range (min–max: [{tmin:g}, {tmax:g}])."
             )
-        elif (fval < p05 or fval > p95) and not _qualifies_secondary_shoulder_support(
-            fval, bounds, tail_evidence.get(feat)
+        elif (
+            (fval < p05 or fval > p95)
+            and not _qualifies_empirical_quantile_step(fval, bounds, tail_evidence.get(feat))
+            and not _qualifies_secondary_shoulder_support(fval, bounds, tail_evidence.get(feat))
         ):
             limited_warnings.append(
                 f"'{feat}' ({fval:g}) lies in the extreme tail beyond the 5th–95th percentile [{p05:g}, {p95:g}] (still within observed min–max bounds [{tmin:g}, {tmax:g}])."

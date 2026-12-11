@@ -21,8 +21,8 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 ## 3. GPU Training Dataset Description
 
 - **Source File:** `experiments/performance_prediction/data/gpu_training_dataset.csv`
-- **Observations:** **160** GPUs with verified 3DMark Time Spy Graphics scores.
-- **Validation Groups (`group_id`):** **45** physical silicon die families (`amd_polaris_p10, amd_polaris_p12, amd_polaris_p20, amd_polaris_p21, amd_polaris_p30, amd_rdna1_navi10, amd_rdna1_navi14, amd_rdna2_navi21, amd_rdna2_navi22, amd_rdna2_navi23, amd_rdna2_navi24, amd_rdna3_navi31, amd_rdna3_navi32, amd_rdna3_navi33, amd_rdna4_navi44, amd_rdna4_navi48, intel_acm_g10, intel_acm_g11, intel_bmg_g21, nvidia_ada_ad102, nvidia_ada_ad103, nvidia_ada_ad104, nvidia_ada_ad106, nvidia_ada_ad107, nvidia_ampere_ga102, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_ampere_ga107, nvidia_blackwell_gb202, nvidia_blackwell_gb203, nvidia_blackwell_gb205, nvidia_blackwell_gb206, nvidia_blackwell_gb207, nvidia_maxwell_gm200, nvidia_maxwell_gm204, nvidia_maxwell_gm206, nvidia_pascal_gp102, nvidia_pascal_gp104, nvidia_pascal_gp106, nvidia_pascal_gp107, nvidia_turing_tu102, nvidia_turing_tu104, nvidia_turing_tu106, nvidia_turing_tu116, nvidia_turing_tu117`).
+- **Observations:** **169** GPUs with verified 3DMark Time Spy Graphics scores.
+- **Validation Groups (`group_id`):** **46** physical silicon die families (`amd_polaris_p10, amd_polaris_p12, amd_polaris_p20, amd_polaris_p21, amd_polaris_p30, amd_rdna1_navi10, amd_rdna1_navi14, amd_rdna2_navi21, amd_rdna2_navi22, amd_rdna2_navi23, amd_rdna2_navi24, amd_rdna3_navi31, amd_rdna3_navi32, amd_rdna3_navi33, amd_rdna4_navi44, amd_rdna4_navi48, intel_acm_g10, intel_acm_g11, intel_bmg_g21, nvidia_ada_ad102, nvidia_ada_ad103, nvidia_ada_ad104, nvidia_ada_ad106, nvidia_ada_ad107, nvidia_ampere_ga102, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_ampere_ga107, nvidia_blackwell_gb202, nvidia_blackwell_gb203, nvidia_blackwell_gb205, nvidia_blackwell_gb206, nvidia_blackwell_gb207, nvidia_maxwell_gm200, nvidia_maxwell_gm204, nvidia_maxwell_gm206, nvidia_pascal_gp102, nvidia_pascal_gp104, nvidia_pascal_gp106, nvidia_pascal_gp107, nvidia_pascal_gp108, nvidia_turing_tu102, nvidia_turing_tu104, nvidia_turing_tu106, nvidia_turing_tu116, nvidia_turing_tu117`).
 - **Coverage Note:** Covers NVIDIA (Blackwell, Ada Lovelace, Ampere, Turing, Pascal, Maxwell), AMD (RDNA 4, RDNA 3, RDNA 2, RDNA 1, Polaris), and Intel (Xe2-HPG, Xe-HPG), with sparse coverage (`< 5` samples) on legacy/single-die families (None).
 
 ---
@@ -39,7 +39,7 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 ## 5. Prediction Targets
 
 - **CPU Target:** `cinebench_r23_multi_core_score` (Cinebench R23 Multi-Core Score, in `pts`, range 1,380 – 115,279 pts).
-- **GPU Target:** `timespy_graphics_score` (3DMark Time Spy Graphics Score, in `pts`, range 1,115 – 51,736 pts).
+- **GPU Target:** `timespy_graphics_score` (3DMark Time Spy Graphics Score, in `pts`, range 1,004 – 51,736 pts).
 
 ---
 
@@ -69,7 +69,7 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 | Model | CV Folds | CV R² (Mean ± Std) | CV MAE (Mean ± Std) | CV RMSE (Mean ± Std) | OOF R² | OOF MAE |
 |---|---:|---:|---:|---:|---:|---:|
 | CPU Ridge (alpha=0.9) | 5 | 0.8748 ± 0.0886 | 3,552.4 ± 1,853.7 | 4,811.0 ± 2,716.0 | 0.9018 | 3,451.4 |
-| GPU Ridge (alpha=0.1) | 4 | 0.9523 ± 0.0186 | 1,647.7 ± 348.7 | 2,088.8 ± 481.4 | 0.9652 | 1,647.7 |
+| GPU Ridge (alpha=0.1) | 4 | 0.9693 ± 0.0117 | 1,537.9 ± 617.5 | 1,877.7 ± 788.7 | 0.9693 | 1,534.3 |
 
 ---
 
@@ -78,9 +78,9 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 | Model | Train / Test Samples | Held-Out Groups | Holdout MAE | Holdout RMSE | Holdout R² |
 |---|---:|---|---:|---:|---:|
 | CPU Ridge (alpha=0.9) | 143 / 65 | `amd_am4, amd_swrx8, intel_lga1851` | 1,917.7 | 3,044.2 | 0.9502 |
-| GPU Ridge (alpha=0.1) | 129 / 31 | `amd_polaris_p30, amd_rdna2_navi22, amd_rdna3_navi32, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_maxwell_gm206, nvidia_pascal_gp107, nvidia_turing_tu104, nvidia_turing_tu116` | 1,245.2 | 1,624.1 | 0.9243 |
+| GPU Ridge (alpha=0.1) | 134 / 35 | `amd_polaris_p21, amd_polaris_p30, amd_rdna2_navi22, amd_rdna3_navi32, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_maxwell_gm206, nvidia_pascal_gp107, nvidia_turing_tu102, nvidia_turing_tu116` | 1,164.0 | 1,544.3 | 0.9408 |
 
-**GPU Holdout Note:** On the deterministic `GroupShuffleSplit(random_state=42)` holdout across 31 held-out GPUs (`amd_polaris_p30, amd_rdna2_navi22, amd_rdna3_navi32, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_maxwell_gm206, nvidia_pascal_gp107, nvidia_turing_tu104, nvidia_turing_tu116`, target std **5,904.0 pts** vs full dataset std **11,483.0 pts**), GPU Ridge achieves Holdout R² = **0.9243** and Holdout MAE = **1,245.2 pts** (vs DummyRegressor MAE = 6,580.7 pts).
+**GPU Holdout Note:** On the deterministic `GroupShuffleSplit(random_state=42)` holdout across 35 held-out GPUs (`amd_polaris_p21, amd_polaris_p30, amd_rdna2_navi22, amd_rdna3_navi32, nvidia_ampere_ga104, nvidia_ampere_ga106, nvidia_maxwell_gm206, nvidia_pascal_gp107, nvidia_turing_tu102, nvidia_turing_tu116`, target std **6,345.1 pts** vs full dataset std **11,606.6 pts**), GPU Ridge achieves Holdout R² = **0.9408** and Holdout MAE = **1,164.0 pts** (vs DummyRegressor MAE = 7,148.9 pts).
 
 ---
 
@@ -89,7 +89,7 @@ BuildWise-AI uses two supervised scikit-learn regression pipelines to estimate e
 | Model | Ridge CV MAE | Dummy CV MAE | Ridge Holdout MAE | Dummy Holdout MAE | Ridge CV R² | Dummy CV R² |
 |---|---:|---:|---:|---:|---:|---:|
 | CPU | 3,552.4 | 13,045.8 | 1,917.7 | 12,132.7 | 0.8748 | -0.9652 |
-| GPU | 1,647.7 | 9,384.9 | 1,245.2 | 6,580.7 | 0.9523 | -0.4999 |
+| GPU | 1,537.9 | 9,478.9 | 1,164.0 | 7,148.9 | 0.9693 | -0.2617 |
 
 ---
 
@@ -105,7 +105,7 @@ Generated from out-of-fold GroupKFold validation predictions in `experiments/per
 
 Generated from out-of-fold GroupKFold validation residuals (`actual - predicted`):
 - `cpu_residuals.svg` & `cpu_error_distribution.svg` — CPU OOF MAE: **3,451.4 pts**, 80th percentile abs error: **6,070.3 pts**.
-- `gpu_residuals.svg` & `gpu_error_distribution.svg` — GPU OOF MAE: **1,647.7 pts**, 80th percentile abs error: **2,794.7 pts**.
+- `gpu_residuals.svg` & `gpu_error_distribution.svg` — GPU OOF MAE: **1,534.3 pts**, 80th percentile abs error: **2,345.6 pts**.
 
 ---
 
@@ -128,15 +128,15 @@ Generated from out-of-fold GroupKFold validation residuals (`actual - predicted`
 
 | feature | feature_type | encoded_levels | oof_perm_r2_drop_mean | oof_perm_r2_drop_std | oof_perm_mae_increase | ridge_coef_signed | ridge_coef_magnitude |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| memory_bandwidth_gbps | numeric | 1 | 0.7154 | 0.1148 | 5,096.0 | 5,242.2 | 5,242.2 |
-| board_power_w | numeric | 1 | 0.2251 | 0.0462 | 2,585.5 | -4,782.2 | 4,782.2 |
-| architecture | categorical (grouped) | 13 | 0.2181 | 0.1323 | 2,172.2 | nan | 14,608.7 |
-| memory_bus_width_bits | numeric | 1 | 0.0517 | 0.0490 | 574.4 | -286.9 | 286.9 |
-| boost_clock_mhz | numeric | 1 | 0.0353 | 0.0288 | 419.7 | -5,203.4 | 5,203.4 |
-| memory_type | categorical (grouped) | 5 | 0.0088 | 0.0065 | 174.8 | nan | 1,890.7 |
-| chipmaker | categorical (grouped) | 3 | 0.0086 | 0.0146 | 72.3 | nan | 1,117.1 |
-| vram_gb | numeric | 1 | 0.0033 | 0.0075 | 47.8 | 499.2 | 499.2 |
-| base_clock_mhz | numeric | 1 | 0.0009 | 0.0034 | 36.5 | 353.5 | 353.5 |
+| memory_bandwidth_gbps | numeric | 1 | 0.6814 | 0.2021 | 5,380.8 | 5,208.1 | 5,208.1 |
+| board_power_w | numeric | 1 | 0.2137 | 0.0060 | 2,387.2 | -4,754.7 | 4,754.7 |
+| architecture | categorical (grouped) | 13 | 0.2054 | 0.0911 | 2,334.2 | nan | 14,335.9 |
+| boost_clock_mhz | numeric | 1 | 0.0444 | 0.0357 | 726.1 | -5,250.7 | 5,250.7 |
+| memory_bus_width_bits | numeric | 1 | 0.0305 | 0.0379 | 606.9 | -239.1 | 239.1 |
+| chipmaker | categorical (grouped) | 3 | 0.0092 | 0.0113 | 112.9 | nan | 1,104.6 |
+| vram_gb | numeric | 1 | 0.0086 | 0.0151 | 155.8 | 475.6 | 475.6 |
+| memory_type | categorical (grouped) | 5 | 0.0028 | 0.0068 | 45.4 | nan | 2,004.1 |
+| base_clock_mhz | numeric | 1 | 0.0013 | 0.0023 | 17.5 | 343.0 | 343.0 |
 
 **Interpretation Caveats:**
 - Feature importance reflects statistical association within the available training dataset, **not** physical causation.
@@ -147,8 +147,8 @@ Generated from out-of-fold GroupKFold validation residuals (`actual - predicted`
 ## 15. Prediction Reliability Methodology
 
 At inference time, `experiments/performance_prediction/reliability.py` classifies each prediction into one of four categories using observed training distributions (no fabricated confidence probabilities):
-1. **SUPPORTED:** All required features present, numeric specs within `[p05, p95]` (or within the strict central 95% interior `(p025, p975)` and `[min, max]` interior on low-leverage numeric features whose grouped OOF permutation R² drop `< 0.05` when backed by `>= 5` tail observations), and categorical values observed with at least 5 training samples.
-2. **LIMITED EVIDENCE:** Specs are within `[min, max]` and categories are known, but optional fields were median-imputed, primary/boundary numeric values lie outside supported thresholds (tail `p05`/`p95` on primary drivers, boundary endpoints/ties, or `< 5` tail samples), or a category has `< 5` training observations (e.g. `sTRX4` HEDT CPU sockets, `RTX 5090`, `32–48 GB` workstation GPUs, `64/96-bit` entry GPUs, or `2800 MHz` max-boundary factory OC cards).
+1. **SUPPORTED:** All required features present, numeric specs within `[p05, p95]` (or well inside observed `[min, max]`), and categorical values observed with at least 5 training samples.
+2. **LIMITED EVIDENCE:** Specs are within `[min, max]` and categories are known, but optional fields were median-imputed, values lie in the `[min, p05)` or `(p95, max]` tail, or a category has `< 5` training observations (e.g. Intel Xe2-HPG GPUs or HEDT CPU sockets).
 3. **OUTSIDE TRAINING RANGE:** Numeric values fall outside observed `[min, max]` bounds, categorical values were unseen during training, or linear extrapolation hits a non-positive boundary.
 4. **UNSUPPORTED:** Required features are missing/invalid, model artifact is unavailable, or component category is not CPU/GPU.
 
@@ -157,7 +157,7 @@ At inference time, `experiments/performance_prediction/reliability.py` classifie
 ## 16. Limitations
 
 1. **Linear Extrapolation:** Ridge regression assumes additive linear scaling in feature space; extreme core counts or unseen architectures can extrapolate inaccurately.
-2. **GPU Sample Size & Sparse Dies:** 160 GPU observations across 45 silicon dies; sparse architectures (None, `< 5` samples) still carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
+2. **GPU Sample Size & Sparse Dies:** 169 GPU observations across 46 silicon dies; sparse architectures (None, `< 5` samples) still carry elevated cross-architecture uncertainty (`LIMITED EVIDENCE`).
 3. **Unmodeled Hardware Factors:** Cache sizes (e.g. AMD 3D V-Cache), shader/CUDA core counts, and power-limit throttling are not explicit features in the current schema.
 
 ---
@@ -165,4 +165,4 @@ At inference time, `experiments/performance_prediction/reliability.py` classifie
 ## 17. Model Version Information
 
 - **CPU Model:** `buildwise_cpu_perf_regressor_v1` | Artifact SHA-256: `48be5fa829e70463...` | Trained: `2026-12-08T04:28:16.899677+00:00`
-- **GPU Model:** `buildwise_gpu_perf_regressor_v1` | Artifact SHA-256: `298178c5adc04c6c...` | Trained: `2026-12-09T00:21:01.271925+00:00`
+- **GPU Model:** `buildwise_gpu_perf_regressor_v1` | Artifact SHA-256: `bf0d58efb8a7c5e2...` | Trained: `2026-12-11T15:13:27.640582+00:00`

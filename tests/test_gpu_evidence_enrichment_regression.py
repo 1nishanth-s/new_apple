@@ -41,7 +41,7 @@ class GpuEvidenceEnrichmentRegressionTests(unittest.TestCase):
     def test_01_dataset_size_uniqueness_and_architecture_representation(self) -> None:
         gpu_bm = self.bench[self.bench["category"] == "gpu"]
         self.assertEqual(len(gpu_bm), 127)
-        self.assertEqual(len(self.gpu_train), 160)
+        self.assertEqual(len(self.gpu_train), 169)
         self.assertFalse(gpu_bm["component_id"].duplicated().any())
         self.assertFalse(gpu_bm["benchmark_id"].duplicated().any())
         self.assertTrue((gpu_bm["benchmark_suite"] == "3DMark Time Spy").all())
@@ -77,11 +77,17 @@ class GpuEvidenceEnrichmentRegressionTests(unittest.TestCase):
         self.assertEqual(self.perf.predict_gpu(self.gpus.loc["CAND_GPU_144"].to_dict())["reliability_status"], STATUS_SUPPORTED)
 
     def test_03_honest_500w_tail_and_flagship_preservation(self) -> None:
-        # 500W RTX 4090 OC models are now genuinely SUPPORTED because p95 board_power_w == 500W (9 cards >= 500W)
+        # 500W RTX 4090 OC models stay SUPPORTED via exact 5% empirical quantile mass (9/169 = 5.33% >= 5%)
         for cid in ("DS3_GPU_036", "CAND_GPU_079"):
             res = self.perf.predict_gpu(self.gpus.loc[cid].to_dict())
             self.assertEqual(res["reliability_status"], STATUS_SUPPORTED)
             self.assertEqual(res["coverage_warnings"], [])
+
+        # Newly enriched entry-level GPUs backed by verified ComputerBase / Notebookcheck scores upgrade cleanly
+        for cid in ("CAND_GPU_005", "CAND_GPU_131", "CAND_GPU_069"):
+            res = self.perf.predict_gpu(self.gpus.loc[cid].to_dict())
+            self.assertEqual(res["reliability_status"], STATUS_SUPPORTED, cid)
+            self.assertEqual(res["coverage_warnings"], [], cid)
 
         # RTX 5090 flagship remains genuinely flagged at its 575W / 1792 GB/s / 512-bit / 32GB tail
         astral = self.perf.predict_gpu(self.gpus.loc["gpu-nvidia-asus-rog-astral-rtx5090-o32g"].to_dict())
@@ -91,13 +97,34 @@ class GpuEvidenceEnrichmentRegressionTests(unittest.TestCase):
         windforce = self.perf.predict_gpu(self.gpus.loc["CAND_GPU_095"].to_dict())
         self.assertEqual(windforce["reliability_status"], STATUS_SUPPORTED)
 
-        # Refined secondary-feature shoulder raises SUPPORTED count to 151/168 while preserving 17 genuine tail GPUs; 0 OUTSIDE RANGE
+        # Remaining 14 genuine tail / unbenchmarked / extreme GPUs stay LIMITED EVIDENCE
+        remaining_limited = {
+            "gpu-nvidia-asus-rog-astral-rtx5090-o32g",
+            "CAND_GPU_126",
+            "CAND_GPU_038",
+            "CAND_GPU_039",
+            "CAND_GPU_066",
+            "CAND_GPU_067",
+            "DS3_GPU_004",
+            "DS3_GPU_022",
+            "CAND_GPU_001",
+            "CAND_GPU_041",
+            "CAND_GPU_057",
+            "CAND_GPU_058",
+            "CAND_GPU_068",
+            "CAND_GPU_074",
+        }
+
         counts = {"SUPPORTED": 0, "LIMITED EVIDENCE": 0, "OUTSIDE TRAINING RANGE": 0}
-        for _, row in self.gpus.iterrows():
+        actual_limited = set()
+        for cid, row in self.gpus.iterrows():
             st = self.perf.predict_gpu(row.to_dict())["reliability_status"]
             counts[st] = counts.get(st, 0) + 1
-        self.assertEqual(counts[STATUS_SUPPORTED], 151)
-        self.assertEqual(counts[STATUS_LIMITED_EVIDENCE], 17)
+            if st == STATUS_LIMITED_EVIDENCE:
+                actual_limited.add(cid)
+        self.assertEqual(counts[STATUS_SUPPORTED], 154)
+        self.assertEqual(counts[STATUS_LIMITED_EVIDENCE], 14)
+        self.assertEqual(actual_limited, remaining_limited)
         self.assertEqual(counts[STATUS_OUTSIDE_RANGE], 0)
         self.assertEqual(self.perf.predict_gpu(self.gpus.loc["CAND_GPU_036"].to_dict())["reliability_status"], STATUS_SUPPORTED)
 

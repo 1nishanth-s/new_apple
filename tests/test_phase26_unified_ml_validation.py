@@ -82,8 +82,8 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
         self.assertEqual(self.cpu_meta["dataset"]["sample_count"], 208)
         self.assertEqual(self.cpu_meta["dataset"]["group_count"], 11)
         self.assertEqual(self.gpu_meta["selected_algorithm"], "Ridge Regression (alpha=0.1)")
-        self.assertEqual(self.gpu_meta["dataset"]["sample_count"], 160)
-        self.assertEqual(self.gpu_meta["dataset"]["group_count"], 45)
+        self.assertEqual(self.gpu_meta["dataset"]["sample_count"], 169)
+        self.assertEqual(self.gpu_meta["dataset"]["group_count"], 46)
 
         # Service layer dynamically reports current models & training contexts
         cpu_row = self.catalog.df_components[self.catalog.df_components["category"] == "cpu"].iloc[0].to_dict()
@@ -94,7 +94,7 @@ class Phase26UnifiedValidationTests(unittest.TestCase):
         self.assertEqual(cpu_pred["model_name"], "Gradient Boosting")
         self.assertIn("208 empirical observations", cpu_pred["training_context"])
         self.assertEqual(gpu_pred["model_name"], "Ridge Regression (alpha=0.1)")
-        self.assertIn("160 empirical observations", gpu_pred["training_context"])
+        self.assertIn("169 empirical observations", gpu_pred["training_context"])
 
     def test_02_leakage_safe_group_cv_and_unseen_category_revalidation(self):
         """Revalidates CPU & GPU models against DummyRegressor and unseen categorical values."""

@@ -51,9 +51,9 @@
   },
   "dataset": {
     "source_file": "gpu_training_dataset.csv",
-    "sample_count": 160,
+    "sample_count": 169,
     "group_column": "group_id",
-    "group_count": 45,
+    "group_count": 46,
     "groups": [
       "amd_polaris_p10",
       "amd_polaris_p12",
@@ -95,13 +95,14 @@
       "nvidia_pascal_gp104",
       "nvidia_pascal_gp106",
       "nvidia_pascal_gp107",
+      "nvidia_pascal_gp108",
       "nvidia_turing_tu102",
       "nvidia_turing_tu104",
       "nvidia_turing_tu106",
       "nvidia_turing_tu116",
       "nvidia_turing_tu117"
     ],
-    "sha256": "3a30ef819b854f6b9ae9abd256c3a4cf2b5974a4648c0b0c17045da0320ea626"
+    "sha256": "4f7930e6d9fbabfccae87f8d40afd0aa26745e9f21dc164534bd1c0bae4ccf91"
   },
   "validation_strategy": {
     "cross_validation": "GroupKFold",
@@ -112,17 +113,18 @@
   },
   "metrics": {
     "cv": {
-      "mae_mean": 1647.6584364623009,
-      "mae_std": 348.69830202842144,
-      "rmse_mean": 2088.813555536135,
-      "rmse_std": 481.42150028037247,
-      "r2_mean": 0.9522876631204833,
-      "r2_std": 0.018552220723076066
+      "mae_mean": 1537.9032266422516,
+      "mae_std": 617.4683136299893,
+      "rmse_mean": 1877.6791458026782,
+      "rmse_std": 788.694011265783,
+      "r2_mean": 0.9693023075390177,
+      "r2_std": 0.011659264557058019
     },
     "holdout": {
-      "train_samples": 129,
-      "test_samples": 31,
+      "train_samples": 134,
+      "test_samples": 35,
       "test_groups": [
+        "amd_polaris_p21",
         "amd_polaris_p30",
         "amd_rdna2_navi22",
         "amd_rdna3_navi32",
@@ -130,17 +132,17 @@
         "nvidia_ampere_ga106",
         "nvidia_maxwell_gm206",
         "nvidia_pascal_gp107",
-        "nvidia_turing_tu104",
+        "nvidia_turing_tu102",
         "nvidia_turing_tu116"
       ],
-      "mae": 1245.1853046842398,
-      "rmse": 1624.0778376745866,
-      "r2": 0.9243317064935328
+      "mae": 1164.0333206627042,
+      "rmse": 1544.2552384497715,
+      "r2": 0.9407679581969779
     }
   },
   "artifacts": {
     "pipeline_file": "best_gpu_pipeline.joblib",
-    "pipeline_sha256": "298178c5adc04c6c3b37b37dac96d9466ffe910eb0cada595e22076ab3d37a4d",
+    "pipeline_sha256": "bf0d58efb8a7c5e2adbc70f160b6f569d033192ae9d6730d95cc9911e42635e6",
     "file_size_bytes": 6170
   },
   "environment": {
@@ -148,6 +150,6 @@
     "joblib_version": "1.6.0",
     "pandas_version": "3.1.2",
     "numpy_version": "2.4.6",
-    "trained_at_utc": "2026-12-09T00:21:01.271925+00:00"
+    "trained_at_utc": "2026-12-11T15:13:27.640582+00:00"
   }
 }

@@ -1,10 +1,10 @@
 feature,feature_type,encoded_levels,oof_perm_r2_drop_mean,oof_perm_r2_drop_std,oof_perm_mae_increase,ridge_coef_signed,ridge_coef_magnitude
-memory_bandwidth_gbps,numeric,1,0.7154,0.1148,5096.0,5242.2,5242.2
-board_power_w,numeric,1,0.2251,0.0462,2585.5,-4782.2,4782.2
-architecture,categorical (grouped),13,0.2181,0.1323,2172.2,,14608.7
-memory_bus_width_bits,numeric,1,0.0517,0.049,574.4,-286.9,286.9
-boost_clock_mhz,numeric,1,0.0353,0.0288,419.7,-5203.4,5203.4
-memory_type,categorical (grouped),5,0.0088,0.0065,174.8,,1890.7
-chipmaker,categorical (grouped),3,0.0086,0.0146,72.3,,1117.1
-vram_gb,numeric,1,0.0033,0.0075,47.8,499.2,499.2
-base_clock_mhz,numeric,1,0.0009,0.0034,36.5,353.5,353.5
+memory_bandwidth_gbps,numeric,1,0.6814,0.2021,5380.8,5208.1,5208.1
+board_power_w,numeric,1,0.2137,0.006,2387.2,-4754.7,4754.7
+architecture,categorical (grouped),13,0.2054,0.0911,2334.2,,14335.9
+boost_clock_mhz,numeric,1,0.0444,0.0357,726.1,-5250.7,5250.7
+memory_bus_width_bits,numeric,1,0.0305,0.0379,606.9,-239.1,239.1
+chipmaker,categorical (grouped),3,0.0092,0.0113,112.9,,1104.6
+vram_gb,numeric,1,0.0086,0.0151,155.8,475.6,475.6
+memory_type,categorical (grouped),5,0.0028,0.0068,45.4,,2004.1
+base_clock_mhz,numeric,1,0.0013,0.0023,17.5,343.0,343.0
